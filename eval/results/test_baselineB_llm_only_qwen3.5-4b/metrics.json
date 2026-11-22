@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "run": "test_baselineB_llm_only_qwen3.5-4b",
+    "model": "qwen3.5:4b",
+    "split": "test",
+    "n_documents": 69
+  },
+  "validation": {
+    "precision": 0.7188,
+    "recall": 1.0,
+    "f1": 0.8364,
+    "tp": 46,
+    "fp": 18,
+    "fn": 0,
+    "tn": 5,
+    "false_acceptance_rate": 0.0,
+    "false_rejection_rate": 0.7826
+  },
+  "performance": {
+    "latency_total_ms": {
+      "p50": 72609.2,
+      "p95": 89447.6
+    },
+    "cost_usd": {
+      "mean_per_doc": 0.0
+    }
+  }
+}
