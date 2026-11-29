@@ -101,3 +101,16 @@ def test_upload_validation(client):
     assert r.status_code == 415
     r = client.post("/api/receipts", headers=emp, files={"file": ("x.jpg", b"not an image", "image/jpeg")})
     assert r.status_code == 415
+
+
+def test_delete_draft_keeps_ai_log(client):
+    emp, acc = login(client, "somying"), login(client, "account")
+    rid = upload(client, emp, sample("D001_valid")).json()["receipt"]["id"]
+    r = client.delete(f"/api/receipts/{rid}", headers=emp)
+    assert r.status_code == 200, r.text
+    assert client.get(f"/api/receipts/{rid}", headers=emp).status_code == 404
+    from sqlalchemy.orm import Session
+    from app.core.db import AICallLog, get_engine
+    with Session(get_engine()) as s:
+        logs = s.query(AICallLog).all()
+    assert logs and all(l.receipt_id is None for l in logs)   # cost/latency log kept, link removed

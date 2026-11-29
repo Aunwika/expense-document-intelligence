@@ -198,6 +198,11 @@ def delete_receipt(rid: int, user: User = Depends(require_employee), db: Session
     svc.audit(db, user, "delete_draft", "receipt", r.id, {"status": r.status}, None)
     for other in db.scalars(select(Receipt).where(Receipt.duplicate_of_id == r.id)):
         other.duplicate_of_id = None
+    # keep AI cost/latency logs for the A6 report, but detach them from the deleted draft
+    for log in db.scalars(select(AICallLog).where(AICallLog.receipt_id == r.id)):
+        log.receipt_id = None
+    for ap in db.scalars(select(ApprovalRecord).where(ApprovalRecord.receipt_id == r.id)):
+        db.delete(ap)
     db.delete(r)
     db.commit()
     return {"ok": True}
