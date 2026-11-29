@@ -1,0 +1,134 @@
+{
+ "measured": {
+  "machine": "MacBook Air M1, RAM 8 GB, Ollama qwen3.5:4b (ทีละ 1 ใบ)",
+  "n_read": 53,
+  "n_gate_blocked": 64,
+  "read_p50_s": 112.9,
+  "read_p95_s": 289.6,
+  "read_mean_s": 146.5,
+  "read_min_s": 61.9,
+  "read_max_s": 358.4,
+  "ai_share": 0.9984,
+  "non_ai_mean_s": 0.23,
+  "gate_p50_s": 0.07,
+  "gate_max_s": 0.419,
+  "eval_wall_hours": 2.16,
+  "throughput_docs_per_hour": 24.6,
+  "app_ai_calls": 15,
+  "app_ai_failures": 1,
+  "tokens_in_mean": 2012,
+  "tokens_out_mean": 713,
+  "money_spent_thb": 0,
+  "electricity_thb_per_doc": 0.0034,
+  "electricity_thb_whole_eval": 0.18
+ },
+ "assumptions": {
+  "thb_per_usd": 33.5,
+  "electricity_thb_per_kwh": 4.226500000000001,
+  "m1_air_watts_under_load": 20,
+  "mac_mini_m4_16gb_thb": 28900,
+  "mac_mini_watts": 30,
+  "mac_mini_sec_per_doc": 70,
+  "hardware_months": 36,
+  "gpu_usd_per_hour": 0.69,
+  "gpu_sec_per_doc": 15,
+  "api_name": "Gemini 2.5 Flash-Lite",
+  "api_usd_per_m_in": 0.1,
+  "api_usd_per_m_out": 0.4,
+  "web_server_thb_month": 800,
+  "support_thb_month": 15000,
+  "accountant_thb_per_min": 3.0,
+  "manual_check_min": 3.0,
+  "assisted_pass_min": 1.0,
+  "assisted_flag_min": 3.0,
+  "work_hours_month": 176,
+  "good_receipt_share": 0.8
+ },
+ "projection": {
+  "per_doc_ai_thb": {
+   "mac_mini": 0.0025,
+   "gpu_cloud": 0.0963,
+   "api": 0.0163
+  },
+  "mac_mini_capacity_docs_month": 9051,
+  "gpu_capacity_docs_month": 175200,
+  "pass_share_used": 0.433,
+  "scenarios": {
+   "บริษัทเล็ก (20 คน × 25 ใบ)": {
+    "docs_month": 500,
+    "mac_mini": {
+     "machines": 1,
+     "ai_thb_month": 804,
+     "total_thb_month": 16604,
+     "thb_per_doc": 33.21
+    },
+    "gpu_cloud": {
+     "machines": 1,
+     "ai_thb_month": 1017,
+     "total_thb_month": 16817,
+     "thb_per_doc": 33.63
+    },
+    "api": {
+     "machines": 1,
+     "ai_thb_month": 8,
+     "total_thb_month": 15808,
+     "thb_per_doc": 31.62
+    },
+    "accountant_manual_thb_month": 4500,
+    "accountant_assisted_thb_month": 3200,
+    "saving_thb_month": 1300,
+    "saving_thb_per_doc": 2.6
+   },
+   "บริษัทกลาง (100 คน × 25 ใบ)": {
+    "docs_month": 2500,
+    "mac_mini": {
+     "machines": 1,
+     "ai_thb_month": 809,
+     "total_thb_month": 16609,
+     "thb_per_doc": 6.64
+    },
+    "gpu_cloud": {
+     "machines": 1,
+     "ai_thb_month": 1017,
+     "total_thb_month": 16817,
+     "thb_per_doc": 6.73
+    },
+    "api": {
+     "machines": 1,
+     "ai_thb_month": 41,
+     "total_thb_month": 15841,
+     "thb_per_doc": 6.34
+    },
+    "accountant_manual_thb_month": 22500,
+    "accountant_assisted_thb_month": 16000,
+    "saving_thb_month": 6500,
+    "saving_thb_per_doc": 2.6
+   },
+   "ขายหลายบริษัท (SaaS)": {
+    "docs_month": 25000,
+    "mac_mini": {
+     "machines": 3,
+     "ai_thb_month": 2470,
+     "total_thb_month": 18270,
+     "thb_per_doc": 0.73
+    },
+    "gpu_cloud": {
+     "machines": 1,
+     "ai_thb_month": 2408,
+     "total_thb_month": 18208,
+     "thb_per_doc": 0.73
+    },
+    "api": {
+     "machines": 1,
+     "ai_thb_month": 407,
+     "total_thb_month": 16207,
+     "thb_per_doc": 0.65
+    },
+    "accountant_manual_thb_month": 225000,
+    "accountant_assisted_thb_month": 159996,
+    "saving_thb_month": 65004,
+    "saving_thb_per_doc": 2.6
+   }
+  }
+ }
+}
