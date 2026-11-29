@@ -1,4 +1,4 @@
-# Evaluation on real receipts (test split — never used for training or tuning) — rules v3 (report/RULES.md)
+# Evaluation on real receipts (test split — never used for training or tuning)
 
 117 photos from 13 real receipts · local AI (Ollama qwen3.5:4b) · cost 0 บาท
 

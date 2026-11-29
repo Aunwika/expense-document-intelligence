@@ -138,7 +138,7 @@ def report() -> None:
     m["rules_stopping_good_receipts"] = dict(blame.most_common())
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "metrics.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), encoding="utf-8")
-    L = ["# Evaluation on real receipts (test split — never used for training or tuning) — rules v3 (report/RULES.md)", "",
+    L = ["# Evaluation on real receipts (test split — never used for training or tuning)", "",
          f"{m['n_documents']} photos from {m['n_receipts']} real receipts · local AI (Ollama qwen3.5:4b) · cost 0 บาท", "",
          "| Metric | Value |", "|---|---:|",
          f"| Decision accuracy (PASS / REVIEW / FAIL) | {m['decision_accuracy']:.1%} |",
