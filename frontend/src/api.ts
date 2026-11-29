@@ -39,7 +39,7 @@ function errorFrom(status: number, body: any): ApiError {
   if (typeof d === "string") return new ApiError(status, d);
   if (d && typeof d === "object" && !Array.isArray(d)) return new ApiError(status, d.message ?? "เกิดข้อผิดพลาด", d.reasons);
   if (Array.isArray(d)) return new ApiError(status, "ข้อมูลไม่ถูกต้อง: " + d.map((x: any) => x.msg).join(", "));
-  return new ApiError(status, status >= 500 ? "ระบบขัดข้อง กรุณาลองใหม่" : "เกิดข้อผิดพลาด");
+  return new ApiError(status, status >= 500 ? "ระบบขัดข้องชั่วคราว กรุณาลองอีกครั้ง" : "ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง");
 }
 
 export async function api<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
@@ -49,7 +49,7 @@ export async function api<T = any>(path: string, opts: RequestInit = {}): Promis
   if (opts.body && typeof opts.body === "string") headers["Content-Type"] = "application/json";
   let res: Response;
   try { res = await fetch(path, { ...opts, headers }); }
-  catch { throw new ApiError(0, "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต"); }
+  catch { throw new ApiError(0, "ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"); }
   if (res.status === 401 && path !== "/api/auth/login") { setToken(null); window.dispatchEvent(new Event("edi-logout")); }
   const ct = res.headers.get("content-type") ?? "";
   const body = ct.includes("application/json") ? await res.json().catch(() => null) : null;
@@ -97,7 +97,7 @@ export function uploadWithProgress(file: Blob, name: string, onProgress: (p: num
       try { body = JSON.parse(xhr.responseText); } catch { /* not json */ }
       xhr.status < 300 ? resolve(body) : reject(errorFrom(xhr.status, body));
     };
-    xhr.onerror = () => reject(new ApiError(0, "อัปโหลดไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต"));
+    xhr.onerror = () => reject(new ApiError(0, "อัปโหลดไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง"));
     const fd = new FormData();
     fd.append("file", file, name);
     xhr.send(fd);
@@ -113,10 +113,10 @@ export const thDate = (iso: string | null | undefined, withTime = false) => {
 };
 
 export const FIELD_LABELS: Record<string, string> = {
-  document_type: "ประเภทเอกสาร", invoice_number: "เลขที่ใบกำกับภาษี", invoice_date: "วันที่ออกเอกสาร",
-  seller_name: "ชื่อผู้ขาย / ร้านค้า", seller_tax_id: "เลขผู้เสียภาษีผู้ขาย", seller_address: "ที่อยู่ผู้ขาย",
-  seller_phone: "เบอร์โทรผู้ขาย", buyer_name: "ชื่อผู้ซื้อ (บริษัท/บุคคล)", buyer_tax_id: "เลขผู้เสียภาษีผู้ซื้อ",
-  buyer_address: "ที่อยู่ผู้ซื้อ", subtotal: "ยอดก่อน VAT", vat_amount: "VAT", total_amount: "ยอดเงินรวมสุทธิ",
+  document_type: "ประเภทเอกสาร", invoice_number: "เลขที่เอกสาร", invoice_date: "วันที่ออกเอกสาร",
+  seller_name: "ชื่อผู้ขาย / ร้านค้า", seller_tax_id: "เลขประจำตัวผู้เสียภาษีผู้ขาย", seller_address: "ที่อยู่ผู้ขาย",
+  seller_phone: "เบอร์โทรผู้ขาย", buyer_name: "ชื่อผู้ซื้อ", buyer_tax_id: "เลขประจำตัวผู้เสียภาษีผู้ซื้อ",
+  buyer_address: "ที่อยู่ผู้ซื้อ", subtotal: "ยอดก่อนภาษี", vat_amount: "ภาษีมูลค่าเพิ่ม", total_amount: "ยอดรวมสุทธิ",
   payment_status: "สถานะการชำระเงิน",
 };
 export const PAYMENT_STATUS: Record<string, string> = {
@@ -133,6 +133,6 @@ export const CATEGORIES: Record<string, string> = {
   office_comm: "ค่าสื่อสาร/สำนักงาน/ส่งพัสดุ", not_reimbursable: "ไม่อยู่ในหมวดที่เบิกได้",
 };
 export const STATUS_TH: Record<string, string> = {
-  DRAFT: "ฉบับร่าง", SUBMITTED: "ส่งแล้ว รอฝ่ายบัญชี", REVIEWING: "กำลังตรวจสอบ", NEED_CORRECTION: "ส่งกลับให้แก้ไข",
+  DRAFT: "ฉบับร่าง", SUBMITTED: "รอตรวจสอบ", REVIEWING: "กำลังตรวจสอบ", NEED_CORRECTION: "ต้องแก้ไข",
   APPROVED: "อนุมัติแล้ว", REJECTED: "ไม่อนุมัติ",
 };

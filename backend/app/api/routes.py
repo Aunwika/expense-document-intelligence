@@ -86,10 +86,13 @@ def apply_filters(stmt, user: User, status: Optional[str], employee_id: Optional
     if date_to:
         stmt = stmt.where(Receipt.created_at < datetime.combine(date_to + timedelta(days=1), datetime.min.time(),
                                                                 timezone.utc))
-    if q:
+    if q and q.strip():
         like = f"%{q.strip()}%"
-        stmt = stmt.outerjoin(ExtractedData, ExtractedData.receipt_id == Receipt.id).where(
-            or_(ExtractedData.invoice_number.ilike(like), ExtractedData.seller_name.ilike(like)))
+        # sub-selects keep the main query free of extra joins (sorting joins ExtractedData itself)
+        stmt = stmt.where(or_(
+            Receipt.id.in_(select(ExtractedData.receipt_id).where(
+                or_(ExtractedData.invoice_number.ilike(like), ExtractedData.seller_name.ilike(like)))),
+            Receipt.owner_id.in_(select(User.id).where(User.full_name.ilike(like)))))
     return stmt
 
 
@@ -109,19 +112,21 @@ async def upload_receipt(file: UploadFile = File(...), user: User = Depends(requ
 @router.get("/receipts")
 def list_receipts(status: Optional[str] = None, employee_id: Optional[int] = None, category: Optional[str] = None,
                   ai_status: Optional[str] = None, date_from: Optional[date] = None, date_to: Optional[date] = None,
-                  q: Optional[str] = None, sort: Literal["newest", "oldest", "amount_desc", "amount_asc"] = "newest",
+                  q: Optional[str] = None,
+                  sort: Literal["newest", "oldest", "amount_desc", "amount_asc", "submitted_desc", "submitted_asc",
+                                "invoice_desc", "invoice_asc"] = "newest",
                   page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
                   user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     base = apply_filters(select(Receipt), user, status, employee_id, category, date_from, date_to, q, ai_status)
     total = db.scalar(select(func.count()).select_from(base.subquery()))
-    order = {"newest": Receipt.created_at.desc(), "oldest": Receipt.created_at.asc()}
-    stmt = base
-    if sort in ("amount_desc", "amount_asc"):
-        if q is None:
-            stmt = stmt.outerjoin(ExtractedData, ExtractedData.receipt_id == Receipt.id)
-        stmt = stmt.order_by(ExtractedData.total_amount.desc() if sort == "amount_desc" else ExtractedData.total_amount.asc())
-    else:
-        stmt = stmt.order_by(order[sort], Receipt.id.desc())
+    stmt = base.outerjoin(ExtractedData, ExtractedData.receipt_id == Receipt.id)
+    order = {
+        "newest": [Receipt.created_at.desc()], "oldest": [Receipt.created_at.asc()],
+        "amount_desc": [ExtractedData.total_amount.desc().nulls_last()], "amount_asc": [ExtractedData.total_amount.asc().nulls_last()],
+        "submitted_desc": [Receipt.submitted_at.desc().nulls_last()], "submitted_asc": [Receipt.submitted_at.asc().nulls_last()],
+        "invoice_desc": [ExtractedData.invoice_date.desc().nulls_last()], "invoice_asc": [ExtractedData.invoice_date.asc().nulls_last()],
+    }
+    stmt = stmt.order_by(*order[sort], Receipt.id.desc())
     rows = db.scalars(stmt.offset((page - 1) * page_size).limit(page_size)).all()
     return {"total": total, "page": page, "page_size": page_size, "items": [receipt_summary(r) for r in rows]}
 
@@ -467,7 +472,7 @@ def export_excel(f: dict = Depends(_filters), user: User = Depends(require_accou
             s2.rename(columns={"document_id": "เลขที่เอกสาร", "employee": "พนักงาน", "invoice_date": "วันที่ใบกำกับ",
                                "invoice_number": "เลขที่ใบกำกับ", "seller_name": "ผู้ขาย", "category_label": "หมวด",
                                "gl_code": "GL Code", "client_name": "ชื่อลูกค้า", "client_company": "บริษัทลูกค้า",
-                               "total_amount": "ยอดรวมสุทธิ", "status": "สถานะ", "ai_status": "ผลตรวจ AI",
+                               "total_amount": "ยอดรวมสุทธิ", "status": "สถานะ", "ai_status": "ผลการตรวจสอบ",
                                "edited_fields": "ฟิลด์ที่แก้ด้วยมือ"}).to_excel(xw, sheet_name="รายการและGL", index=False)
             s3 = df[["invoice_date", "invoice_number", "seller_name", "seller_tax_id", "seller_address", "subtotal",
                      "vat_amount", "total_amount", "document_type"]]

@@ -26,7 +26,7 @@ from app.pipeline.extractors import build_extractor  # noqa: E402
 from app.pipeline.rules import Company  # noqa: E402
 from app.pipeline.run import process_document  # noqa: E402
 
-st.set_page_config(page_title="Expense DI — Demo", page_icon="🧾", layout="wide")
+st.set_page_config(page_title="InvoCheck — Demo", page_icon="🧾", layout="wide")
 
 FIELD_TH = {
     "document_type": "ประเภทเอกสาร", "invoice_number": "เลขที่เอกสาร", "invoice_date": "วันที่",
@@ -78,7 +78,7 @@ def ollama_ok(url: str) -> bool:
 
 # ----------------------------------------------------------------- sidebar
 s = get_settings()
-st.sidebar.title("🧾 Expense DI")
+st.sidebar.title("🧾 InvoCheck")
 st.sidebar.caption("ระบบตรวจใบกำกับภาษีค่าใช้จ่ายพนักงาน — หน้าเดโม")
 up = ollama_ok(s.ollama_url)
 st.sidebar.markdown(f"**AI บนเครื่อง:** `{s.ollama_model}` ผ่าน Ollama — " + ("🟢 พร้อม" if up else "🔴 ยังไม่เปิด"))

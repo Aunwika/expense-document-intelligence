@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือการใช้งาน InvoCheck · ระบบตรวจใบเสร็จและใบกำกับภาษี</title>
+<meta name="description" content="คู่มือการใช้งาน InvoCheck ฉบับละเอียด สำหรับพนักงานและฝ่ายบัญชี ทั้งบนคอมพิวเตอร์และมือถือ พร้อมภาพหน้าจอทุกขั้นตอน">
+<link rel="icon" href="assets/invocheck-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0B7F60;--p7:#075640;--p5:#E7F5EF;--p1:#C8EADB;--bg:#F3F7F5;--card:#fff;--line:#DAE5E0;--line2:#E9F0EC;--text:#12302B;--muted:#4F6661;--faint:#778A86;
+--ok:#17703F;--okb:#E6F5EC;--warn:#9A5208;--warnb:#FEF3E1;--err:#B02A1E;--errb:#FCEAE8;--blue:#2563A0;--blueb:#E6F0FA;--pur:#5A48B8;--purb:#EFEBFC;--gray:#3F4B49;--grayb:#ECEFEE}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Anuphan","Sarabun","Noto Sans Thai",system-ui,sans-serif}
+a{color:var(--p)}img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.top .logo img{height:40px}
+.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.top nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:500;padding:6px 12px;border-radius:8px;font-size:.95rem}
+.top nav a:hover{background:var(--p5);color:var(--p7)}
+/* hero */
+.hero{background:linear-gradient(155deg,#0A4F40 0%,#0B7F60 55%,#22B07D 100%);color:#fff;padding:56px 0 64px}
+.hero h1{font-size:clamp(1.8rem,4.2vw,2.8rem);line-height:1.25;margin:0 0 12px}
+.hero p{max-width:760px;font-size:1.1rem;opacity:.95;margin:0}
+.hero .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.hero .tags span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 14px;font-size:.9rem}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-36px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(18,48,43,.07);transition:transform .15s}
+.role:hover{transform:translateY(-2px)}.role b{font-size:1.15rem;display:block;margin:8px 0 4px}.role p{margin:0;color:var(--muted);font-size:.95rem}
+.ri{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem}
+/* sections */
+section{padding:56px 0 8px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.sec-head .ri{flex-shrink:0}
+h2{font-size:1.8rem;margin:0;line-height:1.3}
+.lead{color:var(--muted);margin:4px 0 28px;font-size:1.05rem;max-width:860px}
+h3{font-size:1.25rem;margin:0 0 8px}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
+.step.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.step.rev .txt{order:2}
+.step.full{grid-template-columns:1fr}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:10px;background:var(--p);color:#fff;font-weight:700;margin-bottom:10px;padding:0 8px}
+.txt p{margin:0 0 12px;color:#2B4440}
+.txt ul,.txt ol{margin:0 0 12px;padding-left:22px}.txt li{margin:4px 0}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F7FAF8;cursor:zoom-in;box-shadow:0 4px 14px rgba(18,48,43,.06)}
+.shots{display:grid;gap:14px}.shots.two{grid-template-columns:1fr 1fr}
+figure{margin:0}figcaption{font-size:.86rem;color:var(--faint);margin-top:6px}
+.tip{background:var(--p5);border:1px solid var(--p1);border-radius:12px;padding:12px 16px;font-size:.95rem;margin:12px 0}
+.warn{background:var(--warnb);border:1px solid #F5D9A6;border-radius:12px;padding:12px 16px;font-size:.95rem;margin:12px 0;color:#6B3A05}
+table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{background:#F7FAF8;color:var(--muted);font-weight:600;font-size:.88rem}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;overflow-x:auto}
+.b{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 10px;font-size:.84rem;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--okb);color:var(--ok)}.b.warn{background:var(--warnb);color:var(--warn)}.b.err{background:var(--errb);color:var(--err)}
+.b.blue{background:var(--blueb);color:var(--blue)}.b.pur{background:var(--purb);color:var(--pur)}.b.gray{background:var(--grayb);color:var(--gray);border:1px solid #D5DCDA}
+.req{color:var(--err);font-weight:600}.opt{color:var(--faint)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}
+.fl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.fl b{display:block;color:var(--p7);margin-bottom:2px}.fl small{color:var(--muted);font-size:.85rem;line-height:1.5;display:block}
+.fl .who{font-size:.75rem;font-weight:600;border-radius:999px;padding:0 8px;display:inline-block;margin-bottom:6px}
+.who.e{background:var(--blueb);color:var(--blue)}.who.s{background:var(--p5);color:var(--p7)}.who.a{background:var(--purb);color:var(--pur)}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+.phone{background:#12302B;border-radius:30px;padding:10px;box-shadow:0 10px 28px rgba(18,48,43,.18)}
+.phone img{border-radius:22px;cursor:zoom-in}
+.phone-cap{text-align:center;margin-top:10px}.phone-cap b{display:block}.phone-cap span{font-size:.88rem;color:var(--muted)}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.fc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.fc b{display:block;margin-bottom:4px}.fc p{margin:0;color:var(--muted);font-size:.94rem}
+.fc .k{font-size:.75rem;font-weight:600;color:var(--p7);background:var(--p5);border-radius:999px;padding:0 8px;display:inline-block;margin-bottom:8px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:#2B4440}
+footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(10,25,22,.86);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+#lb img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lb.on{display:flex}
+@media(max-width:900px){.roles{grid-template-columns:1fr;margin-top:-28px}.step,.step.rev{grid-template-columns:1fr;padding:20px;gap:18px}.step.rev .txt{order:0}
+.flow{grid-template-columns:1fr 1fr}.shots.two{grid-template-columns:1fr}.top nav{display:none}h2{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><img src="assets/invocheck-logo.svg" alt="InvoCheck"></a>
+  <nav><a href="#flow">ขั้นตอนการทำงาน</a><a href="#employee">พนักงาน</a><a href="#accountant">ฝ่ายบัญชี</a><a href="#mobile">มือถือ</a><a href="#status">สถานะและสี</a><a href="#features">ฟีเจอร์ทั้งหมด</a><a href="#faq">คำถามที่พบบ่อย</a><a href="index.html">หน้าโครงงาน</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>คู่มือการใช้งาน InvoCheck</h1>
+  <p>ระบบตรวจใบเสร็จและใบกำกับภาษีสำหรับเบิกค่าใช้จ่าย พนักงานถ่ายรูปใบเสร็จแล้วส่ง ระบบอ่านข้อมูลและตรวจให้ทันที ฝ่ายบัญชีตรวจทานและอนุมัติในที่เดียว คู่มือนี้อธิบายทุกหน้าจอทีละขั้น พร้อมภาพหน้าจอจริงจากระบบ</p>
+  <div class="tags"><span>พนักงาน</span><span>ฝ่ายบัญชี</span><span>ใช้บนคอมพิวเตอร์และมือถือ</span><span>ฟรี 0 บาท</span></div>
+</div></div>
+
+<div class="wrap">
+  <div class="roles">
+    <a class="role" href="#employee"><div class="ri" style="background:var(--blueb)">🧾</div><b>สำหรับพนักงาน</b><p>ส่งใบเสร็จ อ่านผลการตรวจ แก้ข้อมูล ส่งให้ฝ่ายบัญชี และติดตามสถานะ</p></a>
+    <a class="role" href="#accountant"><div class="ri" style="background:var(--purb)">📊</div><b>สำหรับฝ่ายบัญชี</b><p>ดูภาพรวม ตรวจเอกสารตามคิว อนุมัติหรือส่งกลับ ส่งออกรายงาน และตั้งค่าระบบ</p></a>
+    <a class="role" href="#mobile"><div class="ri" style="background:var(--p5)">📱</div><b>ใช้บนมือถือ</b><p>ถ่ายรูปใบเสร็จจากกล้องมือถือได้ทันที ทุกหน้าปรับขนาดให้พอดีจอ</p></a>
+  </div>
+</div>
+
+<!-- ============================================================ flow -->
+<section id="flow"><div class="wrap">
+  <h2>ขั้นตอนการทำงานทั้งระบบ</h2>
+  <p class="lead">เอกสารหนึ่งใบเดินทางผ่าน 6 ขั้นตอน ระบบช่วยอ่านและตรวจ แต่การอนุมัติจ่ายเงินเป็นของฝ่ายบัญชีเสมอ</p>
+  <div class="flow">
+    <div class="fl"><span class="who e">พนักงาน</span><b>1. ส่งเอกสาร</b><small>ถ่ายรูปหรืออัปโหลดใบเสร็จ / ใบกำกับภาษี / PDF</small></div>
+    <div class="fl"><span class="who s">ระบบ</span><b>2. ตรวจคุณภาพภาพ</b><small>ภาพมืด เบลอ หรือเล็กเกินไป จะให้ถ่ายใหม่ทันที</small></div>
+    <div class="fl"><span class="who s">ระบบ</span><b>3. อ่านและตรวจสอบ</b><small>อ่านข้อมูลจากเอกสาร แล้วตรวจตามเกณฑ์การเบิก</small></div>
+    <div class="fl"><span class="who e">พนักงาน</span><b>4. ตรวจผลแล้วส่ง</b><small>แก้ข้อมูลที่ไม่ถูกต้อง เลือกหมวด แล้วส่งให้ฝ่ายบัญชี</small></div>
+    <div class="fl"><span class="who a">ฝ่ายบัญชี</span><b>5. ตรวจทาน</b><small>รับเรื่อง ดูผลตรวจคู่กับภาพต้นฉบับ</small></div>
+    <div class="fl"><span class="who a">ฝ่ายบัญชี</span><b>6. ตัดสิน</b><small>อนุมัติ / ส่งกลับให้แก้ไข / ไม่อนุมัติ แล้วส่งออกรายงาน</small></div>
+  </div>
+  <div class="step full" style="margin-top:22px">
+    <div class="txt">
+      <h3>เข้าสู่ระบบ</h3>
+      <p>เปิดหน้าเว็บของระบบ แล้วกรอกชื่อผู้ใช้และรหัสผ่าน ระบบจะพาไปยังหน้าของบทบาทนั้นโดยอัตโนมัติ พนักงานจะเห็นเฉพาะเอกสารของตัวเอง ส่วนฝ่ายบัญชีจะเห็นเอกสารที่ส่งแล้วของทุกคน (ไม่เห็นฉบับร่างที่ยังไม่ส่ง)</p>
+      <div class="tip"><b>บัญชีทดลอง (เฉพาะเครื่องที่ติดตั้งระบบ):</b> พนักงาน <code>somying</code>, <code>anan</code>, <code>pim</code> · ฝ่ายบัญชี <code>account</code> · รหัสผ่าน <code>demo1234</code> ทุกบัญชี</div>
+    </div>
+    <figure><img class="shot" src="assets/guide/e01_login.jpg" alt="หน้าเข้าสู่ระบบ" loading="lazy"><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
+  </div>
+</div></section>
+
+<!-- ============================================================ employee -->
+<section id="employee"><div class="wrap">
+  <div class="sec-head"><div class="ri" style="background:var(--blueb)">🧾</div><h2>สำหรับพนักงาน</h2></div>
+  <p class="lead">เมนูของพนักงานมี 3 หน้า: <b>หน้าหลัก</b> · <b>ส่งเอกสารค่าใช้จ่าย</b> · <b>เอกสารของฉัน</b></p>
+
+  <div class="step">
+    <div class="txt"><span class="num">1</span><h3>หน้าหลัก: ดูว่าต้องทำอะไรต่อ</h3>
+      <p>หน้าแรกหลังเข้าสู่ระบบ สรุปเอกสารของคุณทั้งหมด</p>
+      <ul>
+        <li><b>การ์ดตัวเลข 5 ใบ</b> ส่งแล้วทั้งหมด · รอตรวจสอบ · ต้องแก้ไข · อนุมัติแล้ว · ไม่อนุมัติ กดที่การ์ดเพื่อดูรายการนั้น</li>
+        <li><b>ยอดที่อนุมัติแล้วทั้งหมด</b> (บาท)</li>
+        <li><b>เอกสารที่ต้องดำเนินการ</b> ฉบับร่างที่ยังไม่ส่ง และเอกสารที่ฝ่ายบัญชีส่งกลับ พร้อมป้ายบอกสิ่งที่ต้องทำ เช่น "ฉบับร่าง · ต้องแก้ไขก่อนส่ง"</li>
+        <li><b>รายการล่าสุด</b> 5 รายการล่าสุด กดเพื่อเปิดดู</li>
+        <li>ปุ่ม <b>ส่งเอกสารค่าใช้จ่าย</b> มุมขวาบน</li>
+      </ul></div>
+    <figure><img class="shot" src="assets/guide/e02_home.jpg" alt="หน้าหลักของพนักงาน" loading="lazy"><figcaption>หน้าหลักของพนักงาน</figcaption></figure>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">2</span><h3>ส่งเอกสารค่าใช้จ่าย</h3>
+      <p>เลือกได้ 3 วิธี หรือลากไฟล์มาวางในกรอบ</p>
+      <ul><li><b>ถ่ายภาพเอกสาร</b> เปิดกล้องบนมือถือ</li><li><b>เลือกรูปภาพ</b> จากเครื่อง (JPG, PNG, WebP)</li><li><b>อัปโหลดไฟล์ PDF</b> ระบบอ่านหน้าแรก</li></ul>
+      <p>ไฟล์ต้องไม่เกิน 10 MB ด้านขวามีขั้นตอนการส่งและเคล็ดลับการถ่ายภาพ</p>
+      <div class="tip">ถ่ายให้เห็นเอกสารครบทั้งใบ ในที่มีแสงพอ ไม่มีเงาหรือแสงสะท้อน จะช่วยให้ระบบอ่านได้ถูกต้อง</div></div>
+    <figure><img class="shot" src="assets/guide/e03_upload.jpg" alt="หน้าส่งเอกสาร" loading="lazy"><figcaption>หน้าส่งเอกสารค่าใช้จ่าย</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">3</span><h3>ตรวจดูภาพ แล้วส่งให้ระบบตรวจสอบ</h3>
+      <p>หลังเลือกไฟล์ ภาพจะแสดงเต็มกรอบให้ตรวจดูก่อนส่ง</p>
+      <ul><li><b>ซูมเข้า / ซูมออก</b> และ <b>หมุนภาพ</b> ทีละ 90 องศา</li><li><b>เปลี่ยนไฟล์</b> หรือ <b>ลบไฟล์</b> หากเลือกผิด</li><li>กด <b>ส่งเอกสารให้ระบบตรวจสอบ</b></li></ul>
+      <p>ระหว่างประมวลผล หน้าจอแสดงขั้นตอน: อัปโหลดเอกสาร → ประมวลผลเอกสาร (ตรวจคุณภาพภาพ อ่านข้อมูล และตรวจสอบ) → แสดงผลการตรวจสอบ เมื่อเสร็จระบบจะเปิดหน้าผลการตรวจสอบให้อัตโนมัติ</p>
+      <div class="warn">ถ้าภาพไม่ชัด ระบบจะแจ้งทันทีว่าเพราะอะไรและต้องแก้อย่างไร เช่น "ภาพมืดเกินไป — ถ่ายในที่มีแสงพอ" พร้อมปุ่มถ่ายภาพใหม่</div></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e04_preview.jpg" alt="ตัวอย่างภาพก่อนส่ง" loading="lazy"><figcaption>ตรวจดูภาพก่อนส่ง</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e05_processing.jpg" alt="ระหว่างประมวลผล" loading="lazy"><figcaption>ระหว่างประมวลผลเอกสาร</figcaption></figure></div>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">4</span><h3>อ่านผลการตรวจสอบ</h3>
+      <p>หน้ารายละเอียดเอกสารแบ่งเป็น 2 ฝั่ง ซ้ายคือภาพเอกสารต้นฉบับ (ซูม หมุน ดาวน์โหลดได้) ขวาคือผลการตรวจสอบและข้อมูลจากเอกสาร</p>
+      <p><b>กล่องสรุปผลด้านบน</b> บอกผลรวมเป็นสี:</p>
+      <ul><li><span class="b ok">ผ่านการตรวจสอบ</span> ข้อมูลครบและสอดคล้องกัน พร้อมส่ง</li>
+        <li><span class="b warn">ต้องตรวจสอบเพิ่มเติม</span> ระบบยืนยันบางข้อไม่ได้ ให้เทียบกับต้นฉบับ</li>
+        <li><span class="b err">ไม่ผ่านการตรวจสอบ</span> มีข้อที่ต้องแก้ก่อนส่ง</li></ul>
+      <p>ผลการตรวจแบ่ง 3 กลุ่ม <b>ต้องแก้ไข</b> → <b>ต้องตรวจสอบเพิ่มเติม</b> → <b>ผ่านการตรวจสอบ</b> (พับเก็บได้) ทุกปัญหามี <b>วิธีแก้ไข</b> และปุ่ม <b>ไปที่ช่องนี้</b> ที่พาไปยังช่องข้อมูลที่ต้องแก้</p></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e06_detail_pass.jpg" alt="ผลตรวจผ่าน" loading="lazy"><figcaption>เอกสารที่ผ่านการตรวจสอบ</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e07_detail_fail.jpg" alt="ผลตรวจไม่ผ่าน" loading="lazy"><figcaption>เอกสารที่ไม่ผ่าน พร้อมวิธีแก้ไข</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">5</span><h3>เลือกหมวดค่าใช้จ่ายและกรอกข้อมูลเพิ่มเติม</h3>
+      <p>ระบบระบุหมวดจากรายการในเอกสารให้ก่อน (ป้าย "ระบบระบุ · รอยืนยัน") ถ้าไม่มั่นใจจะขึ้นว่า "ยังไม่สามารถระบุหมวดได้" ให้เลือกเอง เมื่อเลือกแล้วแต่ยังไม่กดบันทึก จะมีป้าย "ยังไม่ได้บันทึก"</p>
+      <div class="tbl"><table><tr><th>ช่อง</th><th>บังคับไหม</th></tr>
+        <tr><td>หมวดค่าใช้จ่าย (5 หมวด)</td><td class="req">บังคับก่อนส่ง</td></tr>
+        <tr><td>ชื่อลูกค้า / บริษัทลูกค้า</td><td class="req">บังคับเมื่อเลือก "ค่ารับรองลูกค้า/อาหาร"</td></tr>
+        <tr><td>หมายเหตุเพิ่มเติม</td><td><span class="req">บังคับเมื่อเป็นใบรับรองแทนใบเสร็จ</span> <span class="opt">กรณีอื่นไม่บังคับ</span></td></tr></table></div>
+      <p style="margin-top:12px">กด <b>บันทึกหมวดและข้อมูลเพิ่มเติม</b> เมื่อกรอกเสร็จ</p></div>
+    <figure><img class="shot" src="assets/guide/e08_category.jpg" alt="เลือกหมวดค่าใช้จ่าย" loading="lazy"><figcaption>เลือก "ค่ารับรองลูกค้า/อาหาร" แล้วช่องชื่อลูกค้าจะปรากฏ</figcaption></figure>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">6</span><h3>ตรวจและแก้ข้อมูลจากเอกสาร</h3>
+      <p>ข้อมูลที่ระบบอ่านได้แบ่ง 4 หมวด</p>
+      <ul><li><b>เอกสาร</b> ประเภทเอกสาร เลขที่ วันที่ออกเอกสาร สถานะการชำระเงิน</li><li><b>ผู้ขาย</b> ชื่อ เลขประจำตัวผู้เสียภาษี ที่อยู่ เบอร์โทร</li>
+        <li><b>ผู้ซื้อ</b> ชื่อ เลขประจำตัวผู้เสียภาษี ที่อยู่</li><li><b>ยอดเงิน</b> ยอดก่อนภาษี ภาษีมูลค่าเพิ่ม ยอดรวมสุทธิ</li></ul>
+      <p>ช่องที่ควรเทียบกับต้นฉบับมีป้าย <span class="b warn">กรุณาตรวจสอบ</span> ช่องที่ไม่มีในเอกสารแสดงว่า "ไม่พบข้อมูล" (ระบบไม่เดาค่าให้) ด้านล่างมี <b>รายการสินค้าและบริการ</b> ทุกบรรทัด</p>
+      <p>แก้ช่องที่ผิดแล้วกด <b>บันทึกและตรวจสอบอีกครั้ง</b> ระบบจะตรวจใหม่ทันที ช่องที่ถูกแก้มีป้าย "แก้ไขโดยพนักงาน" และเก็บค่าเดิมไว้ให้ฝ่ายบัญชีเห็น</p></div>
+    <figure><img class="shot" src="assets/guide/e09_data.jpg" alt="ข้อมูลจากเอกสาร" loading="lazy"><figcaption>ข้อมูลจากเอกสาร แก้ไขได้ทุกช่อง</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">7</span><h3>ส่งเอกสารให้ฝ่ายบัญชี</h3>
+      <p>กดปุ่ม <b>ส่งเอกสาร</b> มุมขวาบน แล้วยืนยัน เมื่อส่งแล้วจะแก้ไขหรือลบไม่ได้ จนกว่าฝ่ายบัญชีจะส่งกลับ</p>
+      <p><b>ถ้ายังส่งไม่ได้</b> ระบบจะบอกครบทุกข้อว่าต้องแก้อะไร เช่น</p>
+      <ul><li>มีข้อที่ <span class="b err">ไม่ผ่านการตรวจสอบ</span> เช่น เป็นบิลที่ยังไม่ได้จ่ายเงิน</li><li>ยังไม่เลือกหมวดค่าใช้จ่าย</li><li>เลือกค่ารับรองลูกค้า แต่ยังไม่กรอกชื่อลูกค้า</li></ul>
+      <p>ถ้าเอกสารยังเป็นฉบับร่าง กด <b>ลบและอัปโหลดใหม่</b> เพื่อเริ่มใหม่ได้</p></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e10_submit_confirm.jpg" alt="ยืนยันการส่ง" loading="lazy"><figcaption>ยืนยันก่อนส่ง</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e12_submit_blocked.jpg" alt="ส่งไม่ได้" loading="lazy"><figcaption>ระบบบอกเหตุผลที่ยังส่งไม่ได้</figcaption></figure></div>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">8</span><h3>ติดตามเอกสารของฉัน</h3>
+      <p>หน้า <b>เอกสารของฉัน</b> แสดงเอกสารทั้งหมด</p>
+      <ul><li>แถบกรองตามสถานะ พร้อมจำนวน: ทั้งหมด · ฉบับร่าง · รอตรวจสอบ · ต้องแก้ไข · อนุมัติแล้ว · ไม่อนุมัติ</li>
+        <li>ค้นหาด้วยเลขที่เอกสารหรือชื่อร้าน กรองช่วงวันที่ และเรียงลำดับได้ 8 แบบ</li>
+        <li>ตารางแยก <b>ผลการตรวจสอบ</b> กับ <b>สถานะเอกสาร</b> ชัดเจน เพราะเป็นคนละเรื่องกัน</li></ul></div>
+    <figure><img class="shot" src="assets/guide/e13_my_docs.jpg" alt="เอกสารของฉัน" loading="lazy"><figcaption>หน้าเอกสารของฉัน</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">9</span><h3>เมื่อฝ่ายบัญชีส่งกลับ หรืออนุมัติแล้ว</h3>
+      <p><b>ส่งกลับให้แก้ไข:</b> ด้านบนของเอกสารจะมีกล่องสีส้ม "สิ่งที่ฝ่ายบัญชีขอให้แก้ไข" พร้อมเหตุผล แก้ข้อมูลตามที่แจ้ง แล้วกด <b>ส่งเอกสาร</b> อีกครั้ง</p>
+      <p><b>อนุมัติแล้ว:</b> กล่องสีเขียวบอกวันเวลาและผู้อนุมัติ</p>
+      <p><b>ไม่อนุมัติ:</b> กล่องสีแดงบอกเหตุผล</p>
+      <p>แท็บ <b>ประวัติการดำเนินการ</b> ในเอกสาร บอกว่าใครทำอะไรเมื่อไหร่ และแท็บ <b>ความคิดเห็น</b> ใช้คุยกับฝ่ายบัญชีได้</p></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e14_need_correction.jpg" alt="ส่งกลับให้แก้ไข" loading="lazy"><figcaption>ฝ่ายบัญชีส่งกลับให้แก้ไข</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e15_approved.jpg" alt="อนุมัติแล้ว" loading="lazy"><figcaption>เอกสารที่อนุมัติแล้ว</figcaption></figure></div>
+  </div>
+</div></section>
+
+<!-- ============================================================ accountant -->
+<section id="accountant"><div class="wrap">
+  <div class="sec-head"><div class="ri" style="background:var(--purb)">📊</div><h2>สำหรับฝ่ายบัญชี</h2></div>
+  <p class="lead">เมนูของฝ่ายบัญชีมี 5 หน้า: <b>ภาพรวม</b> · <b>ตรวจสอบเอกสาร</b> · <b>รายการเอกสาร</b> · <b>รายงานและส่งออก</b> · <b>ตั้งค่าระบบ</b></p>
+
+  <div class="step">
+    <div class="txt"><span class="num">1</span><h3>ภาพรวม</h3>
+      <ul><li><b>ตัวกรอง</b> พนักงาน · สถานะเอกสาร · หมวดค่าใช้จ่าย · ช่วงวันที่ และปุ่มลัด วันนี้ / 7 วันล่าสุด / 30 วันล่าสุด / 1 ปีล่าสุด ทุกตัวเลขและกราฟเปลี่ยนตามตัวกรอง</li>
+        <li><b>การ์ดสถานะ 5 ใบ</b> แยกสีชัดเจน กดเพื่อเปิดรายการนั้น</li>
+        <li><b>รายการที่ต้องดำเนินการ</b> เรียงจากเอกสารที่ส่งมาก่อน บอกพนักงาน ร้านค้า ยอดเงิน และเหตุผล เช่น "พบรายการไม่ผ่าน"</li></ul></div>
+    <figure><img class="shot" src="assets/guide/a01_dashboard.jpg" alt="ภาพรวมฝ่ายบัญชี" loading="lazy"><figcaption>หน้าภาพรวมของฝ่ายบัญชี</figcaption></figure>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">2</span><h3>กราฟวิเคราะห์ค่าใช้จ่าย</h3>
+      <ul><li><b>ยอดเบิกรายเดือน</b> แท่งละเดือน มีตัวเลขบนแท่ง และบอกยอดเดือนล่าสุดเทียบเดือนก่อน</li>
+        <li><b>สถานะเอกสาร</b> วงกลมแสดงจำนวนรวม พร้อมจำนวนและเปอร์เซ็นต์ของแต่ละสถานะ</li>
+        <li><b>ค่าใช้จ่ายตามหมวด</b> ยอดเงินและสัดส่วนของแต่ละหมวด</li>
+        <li><b>ผลการตรวจสอบเอกสาร</b> สัดส่วนเอกสารที่ผ่าน / ต้องตรวจสอบเพิ่มเติม / ไม่ผ่าน</li></ul>
+      <div class="tip">ภาพหน้าจอในคู่มือใช้ข้อมูลตัวอย่าง 6 เดือนเพื่อให้เห็นกราฟครบ ร้านค้าทั้งหมดเป็นชื่อสมมติ</div></div>
+    <figure><img class="shot" src="assets/guide/a02_dashboard_charts.jpg" alt="กราฟในหน้าภาพรวม" loading="lazy"><figcaption>กราฟในหน้าภาพรวม (ทั้งหน้า)</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">3</span><h3>ตรวจสอบเอกสาร (คิวงาน)</h3>
+      <p>รวมเอกสารที่รอฝ่ายบัญชี เรียงจากที่ส่งมาก่อน ตัวเลขข้างเมนูบอกจำนวนที่รออยู่</p>
+      <ul><li>สลับดู: <b>รอตรวจสอบและกำลังตรวจสอบ</b> · <b>รอพนักงานแก้ไข</b> · <b>ทั้งหมดที่ยังไม่เสร็จสิ้น</b></li><li>คลิกแถวเพื่อเปิดเอกสาร</li></ul></div>
+    <figure><img class="shot" src="assets/guide/a03_review.jpg" alt="คิวตรวจสอบเอกสาร" loading="lazy"><figcaption>หน้าตรวจสอบเอกสาร</figcaption></figure>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">4</span><h3>รายการเอกสาร: ค้นหาและกรอง</h3>
+      <ul><li>ค้นหาด้วย <b>เลขที่เอกสาร ชื่อร้านค้า หรือชื่อพนักงาน</b></li>
+        <li>กรองตามพนักงาน สถานะ หมวด ช่วงวันที่ และผลการตรวจสอบ</li>
+        <li>เรียงตามวันที่ส่ง วันที่ออกเอกสาร หรือยอดเงิน</li>
+        <li>บอกจำนวนที่พบ และแบ่งหน้าเมื่อเอกสารมาก</li></ul></div>
+    <figure><img class="shot" src="assets/guide/a04_list.jpg" alt="รายการเอกสาร" loading="lazy"><figcaption>ค้นหาด้วยชื่อพนักงาน</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">5</span><h3>ตรวจรายละเอียดและรับเอกสาร</h3>
+      <p>หน้าเอกสารแสดงภาพต้นฉบับคู่กับผลการตรวจ ข้อมูลจากเอกสาร และหมวด ฝ่ายบัญชีแก้ข้อมูลได้ระหว่างตรวจ (ระบบเก็บค่าเดิมไว้)</p>
+      <p>ปุ่มด้านบนขวา: <b>รับเอกสารเข้าตรวจสอบ</b> · <b>ส่งกลับให้แก้ไข</b> · <b>ไม่อนุมัติ</b> · <b>อนุมัติ</b></p>
+      <p>กด <b>รับเอกสารเข้าตรวจสอบ</b> เพื่อเปลี่ยนสถานะเป็น "กำลังตรวจสอบ" พนักงานจะเห็นว่าฝ่ายบัญชีรับเรื่องแล้ว</p></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/a05_detail.jpg" alt="รายละเอียดเอกสาร" loading="lazy"><figcaption>รายละเอียดเอกสารฝั่งฝ่ายบัญชี</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/a06_receive.jpg" alt="รับเอกสาร" loading="lazy"><figcaption>ยืนยันการรับเอกสาร</figcaption></figure></div>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">6</span><h3>ตัดสิน: อนุมัติ ส่งกลับ หรือไม่อนุมัติ</h3>
+      <div class="tbl"><table><tr><th>การตัดสิน</th><th>ต้องกรอกเหตุผลไหม</th><th>ผลที่เกิด</th></tr>
+        <tr><td><span class="b ok">อนุมัติ</span></td><td>บังคับเมื่อผลตรวจไม่ใช่ "ผ่าน"</td><td>เอกสารอนุมัติแล้ว ส่งออกรายงานได้</td></tr>
+        <tr><td><span class="b warn">ส่งกลับให้แก้ไข</span></td><td class="req">บังคับ (สิ่งที่ต้องแก้)</td><td>พนักงานแก้แล้วส่งใหม่ได้</td></tr>
+        <tr><td><span class="b err">ไม่อนุมัติ</span></td><td class="req">บังคับ</td><td>ปิดเรื่อง พนักงานเห็นเหตุผล</td></tr></table></div>
+      <div class="tip" style="margin-top:12px">ระบบไม่อนุมัติเอง การอนุมัติจ่ายเงินทำได้เฉพาะฝ่ายบัญชี</div></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/a09_approve.jpg" alt="อนุมัติ" loading="lazy"><figcaption>ยืนยันการอนุมัติ</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/a07_send_back.jpg" alt="ส่งกลับให้แก้ไข" loading="lazy"><figcaption>ส่งกลับให้แก้ไข พร้อมระบุสิ่งที่ต้องแก้</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">7</span><h3>ประวัติการดำเนินการของเอกสาร</h3>
+      <p>แท็บด้านล่างของหน้าเอกสาร</p>
+      <ul><li><b>ประวัติการดำเนินการ</b> ทุกขั้นตอน ใครทำ เมื่อไหร่ เหตุผล และขั้นตอนถัดไป ฝ่ายบัญชีเห็นการแก้ไขข้อมูลทุกช่อง (ค่าเดิม → ค่าใหม่)</li>
+        <li><b>ความคิดเห็น</b> คุยกับพนักงานเกี่ยวกับเอกสารนี้</li>
+        <li><b>ข้อความที่อ่านจากเอกสาร</b> ข้อความตามที่อ่านได้ ไม่มีการแก้ไข ใช้เทียบกับภาพ</li></ul></div>
+    <figure><img class="shot" src="assets/guide/a08_history.jpg" alt="ประวัติการดำเนินการ" loading="lazy"><figcaption>ประวัติการดำเนินการและการแก้ไขข้อมูล</figcaption></figure>
+  </div>
+
+  <div class="step rev">
+    <div class="txt"><span class="num">8</span><h3>รายงานและส่งออก</h3>
+      <p>เลือกเงื่อนไขด้วยตัวกรองเดียวกับหน้าอื่น (ค่าเริ่มต้นคือเฉพาะเอกสารที่อนุมัติแล้ว) ระบบบอกจำนวนเอกสารที่จะส่งออกก่อนดาวน์โหลด</p>
+      <div class="tbl"><table><tr><th>ไฟล์</th><th>ใช้ทำอะไร</th></tr>
+        <tr><td>รายงาน Excel</td><td>3 แผ่นงาน: ยอดจ่ายรายคน · รายการพร้อมรหัสบัญชี · ภาษีซื้อ</td></tr>
+        <tr><td>ไฟล์ CSV</td><td>นำเข้าโปรแกรมบัญชี (UTF-8)</td></tr>
+        <tr><td>ไฟล์ JSON</td><td>เชื่อมต่อกับระบบอื่น</td></tr>
+        <tr><td>ภาพเอกสารต้นฉบับ (ZIP)</td><td>เก็บหลักฐาน ตั้งชื่อไฟล์เป็น วันที่_รหัสพนักงาน_เลขที่เอกสาร</td></tr></table></div></div>
+    <figure><img class="shot" src="assets/guide/a10_export.jpg" alt="รายงานและส่งออก" loading="lazy"><figcaption>หน้ารายงานและส่งออก</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="txt"><span class="num">9</span><h3>ตั้งค่าระบบ</h3>
+      <ul><li><b>ข้อมูลบริษัท</b> ชื่อบริษัท ชื่อภาษาอังกฤษ เลขประจำตัวผู้เสียภาษี 13 หลัก ที่อยู่ และจังหวัด ใช้ตรวจว่าเอกสารออกในนามบริษัทหรือไม่</li>
+        <li><b>รหัสบัญชี (GL Code)</b> ของแต่ละหมวด ใช้ในไฟล์ Excel ตั้งครั้งเดียว ถ้าไม่กรอกจะแสดง "ยังไม่กำหนด"</li></ul></div>
+    <figure><img class="shot" src="assets/guide/a11_settings.jpg" alt="ตั้งค่าระบบ" loading="lazy"><figcaption>หน้าตั้งค่าระบบ</figcaption></figure>
+  </div>
+</div></section>
+
+<!-- ============================================================ mobile -->
+<section id="mobile"><div class="wrap">
+  <div class="sec-head"><div class="ri" style="background:var(--p5)">📱</div><h2>ใช้งานบนมือถือ</h2></div>
+  <p class="lead">ทุกหน้าใช้บนมือถือได้ครบ เมนูย้ายไปอยู่ด้านล่างของจอ ปุ่ม <b>เมนู</b> เปิดรายการทั้งหมดและออกจากระบบ ตารางเปลี่ยนเป็นการ์ดให้อ่านง่าย และกด "ถ่ายภาพเอกสาร" เพื่อเปิดกล้องได้ทันที</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="assets/guide/m01_login.jpg" alt="เข้าสู่ระบบบนมือถือ" loading="lazy"></div><figcaption class="phone-cap"><b>เข้าสู่ระบบ</b><span>ทุกบทบาท</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m02_home.jpg" alt="หน้าหลักพนักงาน" loading="lazy"></div><figcaption class="phone-cap"><b>หน้าหลัก</b><span>พนักงาน</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m03_upload.jpg" alt="ส่งเอกสาร" loading="lazy"></div><figcaption class="phone-cap"><b>ส่งเอกสาร</b><span>ถ่ายภาพจากกล้องได้ทันที</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m04_preview.jpg" alt="ตรวจดูภาพ" loading="lazy"></div><figcaption class="phone-cap"><b>ตรวจดูภาพก่อนส่ง</b><span>ซูม หมุน เปลี่ยนไฟล์</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m05_detail.jpg" alt="ผลการตรวจสอบ" loading="lazy"></div><figcaption class="phone-cap"><b>ผลการตรวจสอบ</b><span>พร้อมวิธีแก้ไข</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m06_list.jpg" alt="เอกสารของฉัน" loading="lazy"></div><figcaption class="phone-cap"><b>เอกสารของฉัน</b><span>ตารางเปลี่ยนเป็นการ์ด</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m07_menu.jpg" alt="เมนูมือถือ" loading="lazy"></div><figcaption class="phone-cap"><b>เมนูทั้งหมด</b><span>และออกจากระบบ</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m08_dashboard.jpg" alt="ภาพรวมฝ่ายบัญชีบนมือถือ" loading="lazy"></div><figcaption class="phone-cap"><b>ภาพรวม</b><span>ฝ่ายบัญชี</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/guide/m09_acc_detail.jpg" alt="ตรวจเอกสารบนมือถือ" loading="lazy"></div><figcaption class="phone-cap"><b>ตรวจเอกสาร</b><span>อนุมัติหรือส่งกลับจากมือถือ</span></figcaption></figure>
+  </div>
+</div></section>
+
+<!-- ============================================================ status -->
+<section id="status"><div class="wrap">
+  <h2>สถานะและสีในระบบ</h2>
+  <p class="lead">ระบบแยก 2 เรื่องออกจากกันเสมอ: <b>สถานะเอกสาร</b> (เอกสารอยู่ขั้นตอนไหน) และ <b>ผลการตรวจสอบ</b> (ระบบตรวจแล้วพบอะไร) ทุกหน้าใช้สีเดียวกัน</p>
+  <div class="shots two">
+    <div class="tbl"><table><tr><th>สถานะเอกสาร</th><th>ความหมาย</th></tr>
+      <tr><td><span class="b gray">✎ ฉบับร่าง · ยังไม่ส่ง</span></td><td>บันทึกไว้แล้ว แต่ยังไม่ได้ส่งให้ฝ่ายบัญชี แก้ไขหรือลบได้</td></tr>
+      <tr><td><span class="b blue">รอตรวจสอบ</span></td><td>ส่งแล้ว รอฝ่ายบัญชีรับเรื่อง</td></tr>
+      <tr><td><span class="b pur">กำลังตรวจสอบ</span></td><td>ฝ่ายบัญชีรับเรื่องแล้ว กำลังตรวจ</td></tr>
+      <tr><td><span class="b warn">ต้องแก้ไข</span></td><td>ฝ่ายบัญชีส่งกลับ พนักงานต้องแก้แล้วส่งใหม่</td></tr>
+      <tr><td><span class="b ok">อนุมัติแล้ว</span></td><td>อนุมัติการเบิกแล้ว</td></tr>
+      <tr><td><span class="b err">ไม่อนุมัติ</span></td><td>ปิดเรื่อง ไม่อนุมัติการเบิก</td></tr></table></div>
+    <div class="tbl"><table><tr><th>ผลการตรวจสอบ</th><th>ความหมาย</th></tr>
+      <tr><td><span class="b ok">ผ่านการตรวจสอบ</span></td><td>ข้อมูลครบและสอดคล้องกันทุกข้อ</td></tr>
+      <tr><td><span class="b warn">ต้องตรวจสอบเพิ่มเติม</span></td><td>ระบบยืนยันบางข้อไม่ได้ เช่น อ่านวันที่ไม่ชัด ให้คนตรวจซ้ำ (ส่งได้)</td></tr>
+      <tr><td><span class="b err">ไม่ผ่านการตรวจสอบ</span></td><td>มีข้อที่ผิดเกณฑ์การเบิกแน่นอน เช่น บิลที่ยังไม่จ่าย ต้องแก้ก่อนส่ง</td></tr></table></div>
+  </div>
+</div></section>
+
+<!-- ============================================================ features -->
+<section id="features"><div class="wrap">
+  <h2>ฟีเจอร์ทั้งหมด</h2>
+  <p class="lead">สรุปความสามารถของระบบ แยกตามผู้ใช้</p>
+  <div class="feat">
+    <div class="fc"><span class="k">พนักงาน</span><b>ส่งเอกสาร 3 ช่องทาง</b><p>กล้องมือถือ รูปภาพ หรือ PDF ลากวางได้ ไม่เกิน 10 MB</p></div>
+    <div class="fc"><span class="k">ระบบ</span><b>ตรวจคุณภาพภาพทันที</b><p>ภาพมืด เบลอ เล็กเกิน หรือแสงจ้า บอกให้ถ่ายใหม่พร้อมคำแนะนำ</p></div>
+    <div class="fc"><span class="k">ระบบ</span><b>อ่านข้อมูลจากเอกสาร</b><p>13 ช่อง พร้อมรายการสินค้าทุกบรรทัด ช่องที่ไม่มีจะแสดงว่า "ไม่พบข้อมูล" ไม่เดาค่า</p></div>
+    <div class="fc"><span class="k">ระบบ</span><b>ตรวจตามเกณฑ์การเบิก</b><p>หลักฐานการจ่าย ข้อมูลผู้ขาย เลขที่และวันที่ ยอดเงินและภาษี ผู้ซื้อ หมวด และเอกสารซ้ำ</p></div>
+    <div class="fc"><span class="k">ระบบ</span><b>ตรวจภาษีซื้อ (VAT)</b><p>บอกว่าบริษัทขอคืนภาษีซื้อได้หรือไม่ แยกจากการเบิก</p></div>
+    <div class="fc"><span class="k">ระบบ</span><b>ตรวจเอกสารซ้ำ</b><p>ไฟล์เดียวกัน เลขที่และยอดตรงกัน หรือภาพคล้ายกัน แจ้งพร้อมลิงก์รายการเดิม</p></div>
+    <div class="fc"><span class="k">พนักงาน</span><b>บอกวิธีแก้ไขทุกปัญหา</b><p>ปุ่ม "ไปที่ช่องนี้" พาไปยังช่องที่ต้องแก้</p></div>
+    <div class="fc"><span class="k">พนักงาน</span><b>แก้ข้อมูลแล้วตรวจใหม่ทันที</b><p>ระบบเก็บค่าเดิมไว้ และบอกว่าใครแก้</p></div>
+    <div class="fc"><span class="k">พนักงาน</span><b>หมวดค่าใช้จ่ายอัตโนมัติ</b><p>ระบบระบุให้ก่อน เลือกเองได้ แยกชัดระหว่างหมวดที่ระบบระบุ ที่เลือก และที่บันทึกแล้ว</p></div>
+    <div class="fc"><span class="k">พนักงาน</span><b>ติดตามสถานะ</b><p>หน้าหลักบอกสิ่งที่ต้องทำต่อ และหน้าเอกสารของฉันกรองตามสถานะได้</p></div>
+    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ภาพรวมพร้อมกราฟ</b><p>ยอดเบิกรายเดือน สถานะ ค่าใช้จ่ายตามหมวด และผลการตรวจ กรองได้ทุกมิติ</p></div>
+    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>คิวตรวจสอบเอกสาร</b><p>เรียงจากส่งมาก่อน บอกเหตุผลที่ต้องดู</p></div>
+    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ค้นหาและกรอง</b><p>เลขที่เอกสาร ร้านค้า ชื่อพนักงาน สถานะ หมวด วันที่ ผลตรวจ เรียงลำดับ 8 แบบ</p></div>
+    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>อนุมัติ / ส่งกลับ / ไม่อนุมัติ</b><p>บังคับเหตุผลตามกรณี พนักงานเห็นทันที</p></div>
+    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ส่งออก 4 รูปแบบ</b><p>Excel · CSV · JSON · ZIP ภาพต้นฉบับ</p></div>
+    <div class="fc"><span class="k">ทุกคน</span><b>ประวัติและความคิดเห็น</b><p>ทุกเอกสารมีประวัติการดำเนินการครบ และคุยกันได้ในเอกสาร</p></div>
+    <div class="fc"><span class="k">ทุกคน</span><b>สิทธิ์ตามบทบาท</b><p>พนักงานเห็นเฉพาะของตัวเอง ฝ่ายบัญชีไม่เห็นฉบับร่าง ระบบไม่อนุมัติเอง</p></div>
+    <div class="fc"><span class="k">ทุกคน</span><b>ข้อมูลอยู่ในบริษัท</b><p>ประมวลผลบนเครื่องของบริษัท ไม่ส่งภาพใบเสร็จออกไปภายนอก ไม่มีค่าใช้จ่าย</p></div>
+  </div>
+</div></section>
+
+<!-- ============================================================ faq -->
+<section id="faq"><div class="wrap">
+  <h2>คำถามที่พบบ่อย</h2>
+  <p class="lead">&nbsp;</p>
+  <details><summary>ทำไมกดส่งเอกสารไม่ได้</summary><p>ระบบจะแสดงกล่องสีแดง "ยังส่งเอกสารไม่ได้" พร้อมรายการที่ต้องแก้ทั้งหมด ส่วนใหญ่เกิดจาก มีข้อที่ไม่ผ่านการตรวจสอบ ยังไม่เลือกหมวด หรือเลือกค่ารับรองลูกค้าแต่ยังไม่กรอกชื่อลูกค้า</p></details>
+  <details><summary>"ต้องตรวจสอบเพิ่มเติม" ส่งได้ไหม</summary><p>ส่งได้ แต่ควรเทียบข้อมูลกับเอกสารต้นฉบับก่อน ถ้าระบบอ่านผิดให้แก้ให้ถูก ฝ่ายบัญชีจะตรวจข้อนั้นซ้ำ</p></details>
+  <details><summary>ระบบอ่านข้อมูลผิด ทำอย่างไร</summary><p>แก้ค่าในช่อง "ข้อมูลจากเอกสาร" ให้ตรงกับต้นฉบับ แล้วกด "บันทึกและตรวจสอบอีกครั้ง" ระบบจะตรวจใหม่ทันที และเก็บค่าที่อ่านได้เดิมไว้ให้ฝ่ายบัญชีเห็น</p></details>
+  <details><summary>ถ้าเอกสารพิมพ์ยอดผิดจริงล่ะ</summary><p>ไม่ควรแก้ตัวเลขให้ตรงกันเอง ให้ขอเอกสารใหม่จากร้านค้า แล้วลบฉบับร่างเดิมและอัปโหลดใหม่</p></details>
+  <details><summary>ไม่มีใบเสร็จ เช่น ค่าแท็กซี่ ทำอย่างไร</summary><p>ใช้ใบรับรองแทนใบเสร็จ เมื่อระบบระบุว่าเป็นใบรับรองแทนใบเสร็จ จะต้องเขียนเหตุผลในช่องหมายเหตุก่อนส่ง และฝ่ายบัญชีจะตรวจเพิ่ม</p></details>
+  <details><summary>ส่งแล้วแก้ไขได้ไหม</summary><p>ส่งแล้วแก้ไม่ได้ จนกว่าฝ่ายบัญชีจะ "ส่งกลับให้แก้ไข" ระหว่างนั้นคุยกับฝ่ายบัญชีได้ในแท็บความคิดเห็น</p></details>
+  <details><summary>ภาพใบเสร็จถูกส่งไปที่อื่นไหม</summary><p>ไม่ ระบบประมวลผลบนเครื่องของบริษัททั้งหมด ไม่ใช้บริการภายนอก จึงไม่มีค่าใช้จ่ายต่อใบ</p></details>
+  <details><summary>ทำไมส่งเอกสารเดิมซ้ำแล้วขึ้นเตือน</summary><p>ระบบตรวจเอกสารซ้ำจากไฟล์ เลขที่และยอดเงิน และความคล้ายของภาพ ถ้าเคยส่งแล้วให้ลบฉบับร่างใหม่ทิ้ง ถ้าไม่ใช่เอกสารเดียวกันก็ส่งต่อได้</p></details>
+</div></section>
+
+<footer><div class="wrap">InvoCheck · ระบบตรวจใบเสร็จและใบกำกับภาษี · คู่มือการใช้งาน · ภาพหน้าจอใช้ข้อมูลตัวอย่างและร้านค้าสมมติทั้งหมด · <a href="index.html">กลับหน้าโครงงาน</a></div></footer>
+
+<div id="lb" role="dialog" aria-label="ภาพขยาย"><img alt=""></div>
+<script>
+const lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('img.shot,.phone img').forEach(i=>i.addEventListener('click',()=>{li.src=i.src;li.alt=i.alt;lb.classList.add('on')}));
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+</body>
+</html>

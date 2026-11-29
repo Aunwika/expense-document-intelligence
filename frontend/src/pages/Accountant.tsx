@@ -1,13 +1,35 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CheckCircle2, Clock, Cpu, Download, FileArchive, FileJson, FileSpreadsheet, FileText, Inbox, RotateCcw, Save, Search, XCircle } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  AlertCircle, BarChart3, CheckCircle2, Download, FileArchive, FileJson, FileSpreadsheet, FileText, Inbox, RotateCcw, Save, Search,
+  XCircle,
+} from "lucide-react";
 import { api, baht, CATEGORIES, download, post, put, ReceiptDetail, ReceiptSummary, STATUS_TH, thDate, User } from "../api";
+import ReceiptTable from "../components/ReceiptTable";
+import { accountantNext, TaskRow } from "../components/WorkRow";
 import ReceiptView from "../components/ReceiptView";
-import { ConfirmModal, Empty, Loading, ResultBadge, StatusBadge, useToast } from "../components/ui";
+import { ConfirmModal, Empty, Loading, PageHead, useDebounced, useToast } from "../components/ui";
+import { SORT_OPTIONS } from "../labels";
 
-const PASTEL = ["#5DAFA3", "#A9C9E8", "#F6D5C5", "#A8C8B5", "#F6E9B8", "#C9B8E8"];
-const STATUS_COLOR: Record<string, string> = { SUBMITTED: "#A9C9E8", REVIEWING: "#7FB6DA", NEED_CORRECTION: "#F3C892", APPROVED: "#8CCBA0", REJECTED: "#EBA59D" };
+const STATUS_COLOR: Record<string, string> = { SUBMITTED: "#3B82C4", REVIEWING: "#7C6BD6", NEED_CORRECTION: "#E5972F", APPROVED: "#2E9E62", REJECTED: "#D6584D" };
+const CAT_COLORS = ["#0B7F60", "#3B82C4", "#E5972F", "#7C6BD6", "#A4ADAB"];
+const short = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(v >= 1e4 ? 0 : 1)}K` : `${Math.round(v)}`);
+type KpiDef = { label: string; value: number | string; to: string; tone: string; icon: JSX.Element; hint?: string };
+export function KpiTiles({ items, ready }: { items: KpiDef[]; ready: boolean }) {
+  return (
+    <div className="kpis">
+      {items.map((k) => (
+        <Link key={k.label} to={k.to} className={`kpi tone-${k.tone}`}>
+          <div className="label"><span className="kpi-ic">{k.icon}</span>{k.label}</div>
+          <div className="value num">{ready ? k.value : "–"}</div>{k.hint && <div className="hint">{k.hint}</div>}
+        </Link>
+      ))}
+    </div>
+  );
+}
+const monthTh = (ym: string) => new Date(ym + "-01T00:00:00").toLocaleDateString("th-TH", { month: "short", year: "numeric" });
+const catLabel = (k: string) => CATEGORIES[k] ?? "ยังไม่เลือกหมวด";
 
 function useEmployees() {
   const [emps, setEmps] = useState<User[]>([]);
@@ -17,7 +39,7 @@ function useEmployees() {
 
 type Filters = { employee_id: string; category: string; date_from: string; date_to: string; status: string };
 const EMPTY: Filters = { employee_id: "", category: "", date_from: "", date_to: "", status: "" };
-const qs = (f: Partial<Filters> & Record<string, string>) => new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
+const qs = (f: Record<string, string>) => new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
 
 function FilterBar({ f, setF, showStatus = true }: { f: Filters; setF: (f: Filters) => void; showStatus?: boolean }) {
   const emps = useEmployees();
@@ -25,152 +47,209 @@ function FilterBar({ f, setF, showStatus = true }: { f: Filters; setF: (f: Filte
     const to = new Date(); const from = new Date(Date.now() - days * 864e5);
     setF({ ...f, date_from: from.toISOString().slice(0, 10), date_to: to.toISOString().slice(0, 10) });
   };
+  const active = JSON.stringify(f) !== JSON.stringify({ ...EMPTY, status: f.status && !showStatus ? f.status : "" });
   return (
-    <div className="card stack" style={{ gap: 10 }}>
+    <div className="card stack-sm">
       <div className="filters">
         <div className="field"><label htmlFor="fe">พนักงาน</label>
           <select id="fe" className="input" value={f.employee_id} onChange={(e) => setF({ ...f, employee_id: e.target.value })}>
-            <option value="">ทุกคน</option>{emps.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}</select></div>
-        {showStatus && <div className="field"><label htmlFor="fs">สถานะ</label>
+            <option value="">พนักงานทั้งหมด</option>{emps.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}</select></div>
+        {showStatus && <div className="field"><label htmlFor="fs">สถานะเอกสาร</label>
           <select id="fs" className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-            <option value="">ทั้งหมด</option>{Object.entries(STATUS_TH).filter(([k]) => k !== "DRAFT").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}
-        <div className="field"><label htmlFor="fc">หมวด</label>
+            <option value="">ทุกสถานะ</option>{Object.entries(STATUS_TH).filter(([k]) => k !== "DRAFT").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}
+        <div className="field"><label htmlFor="fc">หมวดค่าใช้จ่าย</label>
           <select id="fc" className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
             <option value="">ทุกหมวด</option>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-        <div className="field"><label htmlFor="ff">ตั้งแต่</label><input id="ff" type="date" className="input" value={f.date_from} onChange={(e) => setF({ ...f, date_from: e.target.value })} /></div>
-        <div className="field"><label htmlFor="ft">ถึง</label><input id="ft" type="date" className="input" value={f.date_to} onChange={(e) => setF({ ...f, date_to: e.target.value })} /></div>
+        <div className="field"><label htmlFor="ff">ตั้งแต่วันที่</label><input id="ff" type="date" className="input" value={f.date_from} onChange={(e) => setF({ ...f, date_from: e.target.value })} /></div>
+        <div className="field"><label htmlFor="ft">ถึงวันที่</label><input id="ft" type="date" className="input" value={f.date_to} onChange={(e) => setF({ ...f, date_to: e.target.value })} /></div>
       </div>
-      <div className="row">
-        <button className="btn sm" onClick={() => quick(0)}>วันนี้</button><button className="btn sm" onClick={() => quick(7)}>7 วัน</button>
-        <button className="btn sm" onClick={() => quick(30)}>30 วัน</button><button className="btn sm" onClick={() => quick(365)}>1 ปี</button>
-        <span className="spacer" /><button className="btn sm ghost" onClick={() => setF(EMPTY)}><RotateCcw size={14} />ล้างตัวกรอง</button>
+      <div className="row tight">
+        <span className="muted small">ช่วงเวลา:</span>
+        <button className="chip" onClick={() => quick(0)}>วันนี้</button><button className="chip" onClick={() => quick(7)}>7 วันล่าสุด</button>
+        <button className="chip" onClick={() => quick(30)}>30 วันล่าสุด</button><button className="chip" onClick={() => quick(365)}>1 ปีล่าสุด</button>
+        <span className="spacer" />
+        {active && <button className="btn sm ghost" onClick={() => setF({ ...EMPTY, status: !showStatus ? f.status : "" })}><RotateCcw size={14} />ล้างตัวกรอง</button>}
       </div>
     </div>
   );
 }
 
 /* ================================================================ dashboard */
+function whyText(r: ReceiptSummary) {
+  if (r.status === "NEED_CORRECTION") return "ส่งกลับให้พนักงานแก้ไขแล้ว รอพนักงานส่งใหม่";
+  if (r.fail_count > 0) return `พบ ${r.fail_count} รายการที่ไม่ผ่านการตรวจสอบ`;
+  if (r.review_count > 0) return `มี ${r.review_count} รายการที่ต้องตรวจสอบเพิ่มเติม`;
+  return r.status === "REVIEWING" ? "กำลังตรวจสอบ" : "รอฝ่ายบัญชีตรวจสอบ";
+}
+
 export function AccountantDashboard() {
-  const nav = useNavigate();
   const [f, setF] = useState<Filters>(EMPTY);
   const [d, setD] = useState<any>(null);
-  const [m, setM] = useState<any>(null);
+  const [queue, setQueue] = useState<ReceiptSummary[] | null>(null);
   const [err, setErr] = useState("");
-  useEffect(() => { api(`/api/dashboard?${qs(f)}`).then(setD).catch((e) => setErr(e.message)); }, [f]);
-  useEffect(() => { api("/api/metrics/ai").then(setM).catch(() => {}); }, []);
+  useEffect(() => {
+    setErr(""); setD(null);
+    api(`/api/dashboard?${qs(f)}`).then(setD).catch(() => setErr("ไม่สามารถโหลดข้อมูลภาพรวมได้ในขณะนี้ กรุณาลองอีกครั้ง"));
+    const { status: _s, ...rest } = f;
+    api<{ items: ReceiptSummary[] }>(`/api/receipts?${qs({ ...rest, status: "SUBMITTED,REVIEWING,NEED_CORRECTION", sort: "submitted_asc", page_size: "10" })}`)
+      .then((r) => setQueue(r.items)).catch(() => setQueue([]));
+  }, [f]);
   const c = d?.counts ?? {};
-  const cards: [string, number, JSX.Element][] = [
-    ["ทั้งหมด", d?.total ?? 0, <FileText size={15} />], ["รอตรวจสอบ", c.SUBMITTED ?? 0, <Inbox size={15} />],
-    ["กำลังตรวจสอบ", c.REVIEWING ?? 0, <Clock size={15} />], ["อนุมัติแล้ว", c.APPROVED ?? 0, <CheckCircle2 size={15} />],
-    ["ส่งกลับแก้ไข", c.NEED_CORRECTION ?? 0, <RotateCcw size={15} />], ["ไม่อนุมัติ", c.REJECTED ?? 0, <XCircle size={15} />],
+  const waiting = (c.SUBMITTED ?? 0) + (c.REVIEWING ?? 0);
+  const kpis: KpiDef[] = [
+    { label: "เอกสารทั้งหมด", value: d?.total ?? 0, to: "/a/receipts", tone: "total", icon: <FileText size={18} /> },
+    { label: "รอตรวจสอบ", value: waiting, to: "/a/review", tone: "submitted", icon: <Inbox size={18} />, hint: c.REVIEWING ? `กำลังตรวจสอบ ${c.REVIEWING} ฉบับ` : undefined },
+    { label: "ต้องแก้ไข", value: c.NEED_CORRECTION ?? 0, to: "/a/receipts?status=NEED_CORRECTION", tone: "correction", icon: <RotateCcw size={18} /> },
+    { label: "อนุมัติแล้ว", value: c.APPROVED ?? 0, to: "/a/receipts?status=APPROVED", tone: "approved", icon: <CheckCircle2 size={18} /> },
+    { label: "ไม่อนุมัติ", value: c.REJECTED ?? 0, to: "/a/receipts?status=REJECTED", tone: "rejected", icon: <XCircle size={18} /> },
   ];
-  const statusPie = Object.entries(c).filter(([, v]) => (v as number) > 0).map(([k, v]) => ({ name: STATUS_TH[k], key: k, value: v }));
+  const statusParts = ["SUBMITTED", "REVIEWING", "NEED_CORRECTION", "APPROVED", "REJECTED"].filter((k) => (c[k] ?? 0) > 0)
+    .map((k) => ({ key: k, name: STATUS_TH[k], value: c[k] as number }));
+  const totalDocs = d?.total ?? 0;
+  const cats: { category: string; amount: number; count: number }[] = (d?.by_category ?? []).slice().sort((a: any, b: any) => b.amount - a.amount);
+  const maxCat = Math.max(1, ...cats.map((x) => x.amount));
+  const monthly: { month: string; amount: number; count: number }[] = (d?.monthly ?? []).slice(-12);
+  const thisMonth = monthly[monthly.length - 1];
+  const prev = monthly[monthly.length - 2];
+  const change = thisMonth && prev && prev.amount > 0 ? ((thisMonth.amount - prev.amount) / prev.amount) * 100 : null;
+  const ai = d?.ai_status ?? {};
+  const checkParts = [{ key: "PASS", label: "ผ่านการตรวจสอบ", color: "#2E9E62" }, { key: "REVIEW", label: "ต้องตรวจสอบเพิ่มเติม", color: "#E5972F" },
+    { key: "FAIL", label: "ไม่ผ่านการตรวจสอบ", color: "#D6584D" }].map((x) => ({ ...x, value: (ai[x.key] as number) ?? 0 }));
+  const aiTotal = checkParts.reduce((a, x) => a + x.value, 0);
+  const grand = cats.reduce((a, x) => a + x.amount, 0);
   return (
-    <div className="stack">
-      <div className="page-head"><div><h1>Dashboard ฝ่ายบัญชี</h1><div className="muted">ภาพรวมเอกสารเบิกค่าใช้จ่ายที่ส่งเข้ามา</div></div></div>
+    <div className="page">
+      <PageHead title="ภาพรวม" sub="สถานการณ์เอกสารค่าใช้จ่ายที่ส่งเข้ามา" actions={<Link to="/a/review" className="btn primary"><Inbox size={16} />ไปตรวจสอบเอกสาร</Link>} />
       <FilterBar f={f} setF={setF} />
-      {err && <div className="alert error">{err}</div>}
-      <div className="grid stats">
-        {cards.map(([l, v, i]) => <div key={l} className="card stat"><div className="label">{i}{l}</div><div className="value num">{d ? v : "…"}</div></div>)}
+      {err && <div className="alert error" role="alert"><AlertCircle size={18} />{err}</div>}
+      <KpiTiles items={kpis} ready={!!d} />
+      <div className="card flush">
+        <div className="card-head" style={{ padding: "20px 20px 0" }}><div><h2>รายการที่ต้องดำเนินการ</h2><div className="muted small">เรียงจากเอกสารที่ส่งมาก่อน</div></div>
+          <Link to="/a/review" className="small">ดูทั้งหมด</Link></div>
+        {!queue ? <div style={{ padding: 20 }}><Loading h={160} /></div> : queue.length === 0 ? (
+          <Empty icon={<CheckCircle2 size={26} />}>ไม่มีเอกสารที่ต้องดำเนินการ</Empty>
+        ) : queue.map((r) => (
+          <TaskRow key={r.id} to={`/a/receipts/${r.id}`} title={r.seller_name ?? "ไม่พบชื่อผู้ขาย"} meta={r.owner.full_name}
+            sub={`${whyText(r)} · ส่งเมื่อ ${thDate(r.submitted_at, true)}`} next={accountantNext(r)} amount={r.total_amount} />
+        ))}
       </div>
-      {!d ? <Loading h={300} /> : d.total === 0 ? <div className="card"><Empty>ยังไม่มีเอกสารตามเงื่อนไขนี้</Empty></div> : (
-        <div className="grid charts">
-          <div className="card"><h3>จำนวนเอกสารรายวัน</h3>
-            <ResponsiveContainer width="100%" height={220}><BarChart data={d.daily}><CartesianGrid stroke="#E8EEEB" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={(x) => x.slice(5)} fontSize={12} stroke="#899691" /><YAxis allowDecimals={false} fontSize={12} stroke="#899691" width={30} />
-              <Tooltip /><Bar dataKey="count" name="เอกสาร" fill="#5DAFA3" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
-          <div className="card"><h3>สัดส่วนสถานะ</h3>
-            <ResponsiveContainer width="100%" height={220}><PieChart><Pie data={statusPie} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}>
-              {statusPie.map((s) => <Cell key={s.key} fill={STATUS_COLOR[s.key] ?? "#ccc"} />)}</Pie><Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart></ResponsiveContainer></div>
-          <div className="card"><h3>ยอดเบิกรายเดือน (บาท)</h3>
-            <ResponsiveContainer width="100%" height={220}><LineChart data={d.monthly}><CartesianGrid stroke="#E8EEEB" vertical={false} />
-              <XAxis dataKey="month" fontSize={12} stroke="#899691" /><YAxis fontSize={12} stroke="#899691" width={60} />
-              <Tooltip formatter={(v: number) => baht(v)} /><Line dataKey="amount" name="ยอดเงิน" stroke="#5DAFA3" strokeWidth={2.5} dot /></LineChart></ResponsiveContainer></div>
-          <div className="card"><h3>ค่าใช้จ่ายตามหมวด (บาท)</h3>
-            <ResponsiveContainer width="100%" height={220}><BarChart data={d.by_category} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid stroke="#E8EEEB" horizontal={false} /><XAxis type="number" fontSize={12} stroke="#899691" />
-              <YAxis type="category" dataKey="label" width={130} fontSize={11} stroke="#899691" /><Tooltip formatter={(v: number) => baht(v)} />
-              <Bar dataKey="amount" name="ยอดเงิน" radius={[0, 6, 6, 0]}>{d.by_category.map((_: any, i: number) => <Cell key={i} fill={PASTEL[i % PASTEL.length]} />)}</Bar>
-            </BarChart></ResponsiveContainer></div>
+      {!d ? <Loading h={260} /> : totalDocs === 0 ? <div className="card"><Empty icon={<BarChart3 size={26} />}>ยังไม่มีเอกสารตามเงื่อนไขนี้</Empty></div> : (<>
+        <div className="dash-grid">
+          <div className="card stack">
+            <div className="card-head" style={{ marginBottom: 0 }}>
+              <div><h2>ยอดเบิกรายเดือน</h2><div className="muted small">ยอดรวมของเอกสารที่ส่งเข้ามาในแต่ละเดือน (บาท)</div></div>
+              {thisMonth && <div style={{ textAlign: "right" }}><div className="faint small">{monthTh(thisMonth.month)}</div>
+                <div className="num" style={{ fontSize: "1.4rem", fontWeight: 700 }}>{baht(thisMonth.amount)}</div>
+                {change != null && <div className={`small ${change >= 0 ? "up" : "down"}`}>{change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% จากเดือนก่อน</div>}</div>}
+            </div>
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={monthly} margin={{ top: 24, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="#E9F0EC" vertical={false} />
+                <XAxis dataKey="month" tickFormatter={monthTh} fontSize={12} stroke="#778A86" tickLine={false} />
+                <YAxis fontSize={12} stroke="#778A86" width={48} tickFormatter={short} axisLine={false} tickLine={false} />
+                <Tooltip cursor={{ fill: "#F3F7F5" }} labelFormatter={(x) => monthTh(String(x))}
+                  formatter={(v: number, _n, p: any) => [`${baht(v)} บาท (${p.payload.count} ฉบับ)`, "ยอดเบิก"]} />
+                <Bar dataKey="amount" radius={[6, 6, 0, 0]} maxBarSize={56}>
+                  {monthly.map((m, i) => <Cell key={m.month} fill={i === monthly.length - 1 ? "#0B7F60" : "#9ED8C1"} />)}
+                  <LabelList dataKey="amount" position="top" formatter={(v: number) => short(v)} fontSize={12} fill="#4F6661" />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="card stack">
+            <div><h2>สถานะเอกสาร</h2><div className="muted small">จำนวนเอกสารแยกตามขั้นตอน</div></div>
+            <div className="donut-wrap">
+              <ResponsiveContainer width="100%" height={190}>
+                <PieChart><Pie data={statusParts} dataKey="value" nameKey="name" innerRadius={58} outerRadius={84} paddingAngle={2} stroke="none">
+                  {statusParts.map((x) => <Cell key={x.key} fill={STATUS_COLOR[x.key]} />)}</Pie>
+                  <Tooltip formatter={(v: number, n: string) => [`${v} ฉบับ`, n]} /></PieChart>
+              </ResponsiveContainer>
+              <div className="donut-center"><b className="num">{totalDocs}</b><span>ฉบับ</span></div>
+            </div>
+            <div className="legend-list">
+              {statusParts.map((x) => <div key={x.key}><i style={{ background: STATUS_COLOR[x.key] }} /><span>{x.name}</span>
+                <b className="num">{x.value}</b><span className="faint num">{Math.round((x.value / totalDocs) * 100)}%</span></div>)}
+            </div>
+          </div>
         </div>
-      )}
-      <div className="two-col">
-        <div className="card"><h2>รอตรวจสอบ (เก่าสุดก่อน)</h2>
-          {!d ? <Loading /> : d.pending.length === 0 ? <Empty>ไม่มีเอกสารค้างตรวจ 🎉</Empty> : d.pending.map((r: ReceiptSummary) => (
-            <div key={r.id} className="list-item click" style={{ cursor: "pointer" }} onClick={() => nav(`/a/receipts/${r.id}`)}>
-              <div className="grow"><div className="ellipsis" style={{ fontWeight: 600 }}>#{r.id} {r.seller_name ?? "—"}</div>
-                <div className="muted small">{r.owner.full_name} · ส่ง {thDate(r.submitted_at, true)}</div></div>
-              <ResultBadge status={r.ai_status} /><span className="num">{baht(r.total_amount)}</span>
-            </div>))}
+        <div className="charts-grid">
+          <div className="card stack">
+            <div><h2>ค่าใช้จ่ายตามหมวด</h2><div className="muted small">ยอดรวม {baht(grand)} บาท</div></div>
+            <div className="bar-list">
+              {cats.map((x, i) => (
+                <div key={x.category}>
+                  <div className="row" style={{ justifyContent: "space-between", marginBottom: 4 }}>
+                    <span>{catLabel(x.category)}</span>
+                    <span className="num"><b>{baht(x.amount)}</b> <span className="faint small">· {grand ? Math.round((x.amount / grand) * 100) : 0}%</span></span>
+                  </div>
+                  <div className="bar-track"><div className="bar-fill" style={{ width: `${(x.amount / maxCat) * 100}%`, background: CAT_COLORS[i % CAT_COLORS.length] }} /></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card stack">
+            <div><h2>ผลการตรวจสอบเอกสาร</h2><div className="muted small">ระบบตรวจเอกสารแล้วพบอะไรบ้าง</div></div>
+            <div className="bar-list">
+              {checkParts.map((x) => (
+                <div key={x.key}>
+                  <div className="row" style={{ justifyContent: "space-between", marginBottom: 4 }}>
+                    <span>{x.label}</span>
+                    <span className="num"><b>{x.value}</b> ฉบับ <span className="faint small">· {aiTotal ? Math.round((x.value / aiTotal) * 100) : 0}%</span></span>
+                  </div>
+                  <div className="bar-track"><div className="bar-fill" style={{ width: `${aiTotal ? (x.value / aiTotal) * 100 : 0}%`, background: x.color }} /></div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="card"><h2><Cpu size={18} style={{ verticalAlign: -3 }} /> ต้นทุนและความเร็วของ AI (จากการใช้งานจริง)</h2>
-          {!m ? <Loading /> : m.calls === 0 ? <Empty>ยังไม่มีการเรียก AI</Empty> : (
-            <div className="kv">
-              <span className="muted">จำนวนครั้งที่เรียก</span><span className="num">{m.calls} (สำเร็จ {m.ok}, ผิดพลาด {m.errors})</span>
-              <span className="muted">ผู้ให้บริการ</span><span>{Object.entries(m.providers).map(([k, v]) => `${k} ×${v}`).join(", ")}</span>
-              <span className="muted">Latency P50 / P95</span><span className="num">{m.latency_p50_ms ? `${(m.latency_p50_ms / 1000).toFixed(2)} / ${(m.latency_p95_ms / 1000).toFixed(2)} วินาที` : "—"}</span>
-              <span className="muted">ต้นทุนเฉลี่ย/ใบ</span><span className="num">{m.avg_cost_usd != null ? `$${m.avg_cost_usd}` : "— (โหมดนี้ไม่มีค่าใช้จ่าย)"}</span>
-              <span className="muted">ต้นทุนรวม</span><span className="num">${m.total_cost_usd}</span>
-            </div>)}
-        </div>
-      </div>
+      </>)}
     </div>
   );
 }
 
-/* ================================================================ list */
-export function AccountantReceipts() {
-  const nav = useNavigate();
-  const [f, setF] = useState<Filters>({ ...EMPTY });
+/* ================================================================ document list / review queue */
+export function AccountantReceipts({ queue = false }: { queue?: boolean }) {
+  const [f, setF] = useState<Filters>(() => {
+    const st = new URLSearchParams(location.search).get("status") ?? "";
+    return { ...EMPTY, status: queue ? "SUBMITTED,REVIEWING" : st };
+  });
   const [q, setQ] = useState("");
+  const dq = useDebounced(q);
   const [ai, setAi] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState(queue ? "submitted_asc" : "newest");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; items: ReceiptSummary[] } | null>(null);
+  const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const size = 20;
-  useEffect(() => { setPage(1); }, [f, q, ai, sort]);
+  useEffect(() => { setPage(1); }, [f, dq, ai, sort]);
   useEffect(() => {
-    const t = setTimeout(() => api(`/api/receipts?${qs({ ...f, q, ai_status: ai, sort, page: String(page), page_size: String(size) })}`)
-      .then(setData).catch((e) => setErr(e.message)), 250);
-    return () => clearTimeout(t);
-  }, [f, q, ai, sort, page]);
+    setLoading(true); setErr("");
+    api(`/api/receipts?${qs({ ...f, q: dq, ai_status: ai, sort, page: String(page), page_size: String(size) })}`)
+      .then(setData).catch(() => setErr("ไม่สามารถโหลดรายการได้ในขณะนี้ กรุณาลองอีกครั้ง")).finally(() => setLoading(false));
+  }, [f, dq, ai, sort, page]);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
+  const QUEUE_TABS: [string, string][] = [["SUBMITTED,REVIEWING", "รอตรวจสอบและกำลังตรวจสอบ"], ["NEED_CORRECTION", "รอพนักงานแก้ไข"], ["SUBMITTED,REVIEWING,NEED_CORRECTION", "ทั้งหมดที่ยังไม่เสร็จสิ้น"]];
   return (
-    <div className="stack">
-      <div className="page-head"><div><h1>รายการเอกสาร</h1><div className="muted">คลิกที่แถวเพื่อตรวจสอบรายละเอียด</div></div></div>
-      <FilterBar f={f} setF={setF} />
-      <div className="card filters">
-        <div className="field"><label htmlFor="aq">ค้นหา</label><div style={{ position: "relative" }}><Search size={16} style={{ position: "absolute", left: 10, top: 13 }} className="muted" />
-          <input id="aq" className="input" style={{ paddingLeft: 32 }} placeholder="เลขที่ใบกำกับ / ชื่อร้าน" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
-        <div className="field"><label htmlFor="aai">ผลตรวจ AI</label><select id="aai" className="input" value={ai} onChange={(e) => setAi(e.target.value)}>
-          <option value="">ทั้งหมด</option><option value="PASS">ผ่าน</option><option value="REVIEW">ต้องตรวจสอบ</option><option value="FAIL">ไม่ผ่าน</option></select></div>
-        <div className="field"><label htmlFor="asort">เรียงตาม</label><select id="asort" className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="newest">ใหม่ → เก่า</option><option value="oldest">เก่า → ใหม่</option><option value="amount_desc">ยอดมาก → น้อย</option><option value="amount_asc">ยอดน้อย → มาก</option></select></div>
-      </div>
-      {err && <div className="alert error">{err}</div>}
+    <div className="page">
+      <PageHead title={queue ? "ตรวจสอบเอกสาร" : "รายการเอกสาร"}
+        sub={queue ? "เอกสารที่รอฝ่ายบัญชี เรียงจากส่งมาก่อน คลิกแถวเพื่อตรวจสอบ" : "เอกสารทั้งหมดที่ส่งเข้ามา คลิกแถวเพื่อดูรายละเอียด"} />
+      {queue && <div className="chips">{QUEUE_TABS.map(([k, l]) => <button key={k} className={`chip ${f.status === k ? "on" : ""}`} onClick={() => setF({ ...f, status: k })}>{l}</button>)}</div>}
+      <FilterBar f={f} setF={setF} showStatus={!queue} />
       <div className="card">
-        {!data ? <Loading h={300} /> : data.items.length === 0 ? <Empty>ไม่พบเอกสาร</Empty> : (<>
-          <div className="table-wrap table-only"><table className="table">
-            <thead><tr><th>ID</th><th>พนักงาน</th><th>วันที่ส่ง</th><th>วันที่เอกสาร</th><th>ร้านค้า</th><th>เลขที่</th><th className="r">ยอดเงิน</th><th>หมวด</th><th>ผล AI</th><th>สถานะ</th><th>ผู้ตรวจ</th></tr></thead>
-            <tbody>{data.items.map((r) => (
-              <tr key={r.id} className="click" onClick={() => nav(`/a/receipts/${r.id}`)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && nav(`/a/receipts/${r.id}`)}>
-                <td>#{r.id}</td><td>{r.owner.full_name}</td><td className="small">{thDate(r.submitted_at)}</td><td className="small">{thDate(r.invoice_date)}</td>
-                <td style={{ maxWidth: 220 }} className="ellipsis">{r.seller_name ?? "—"}</td><td className="small">{r.invoice_number ?? "—"}</td>
-                <td className="r num">{baht(r.total_amount)}</td><td className="small">{r.category ? CATEGORIES[r.category] : "—"}</td>
-                <td><ResultBadge status={r.ai_status} /></td><td><StatusBadge status={r.status} /></td><td className="small">{r.reviewer?.full_name ?? "—"}</td>
-              </tr>))}</tbody></table></div>
-          <div className="cards-list">{data.items.map((r) => (
-            <div key={r.id} className="list-item" onClick={() => nav(`/a/receipts/${r.id}`)}>
-              <div className="grow"><div className="ellipsis" style={{ fontWeight: 600 }}>#{r.id} {r.seller_name ?? "—"}</div>
-                <div className="muted small">{r.owner.full_name} · {thDate(r.submitted_at)}</div>
-                <div className="row" style={{ gap: 6, marginTop: 4 }}><StatusBadge status={r.status} /><ResultBadge status={r.ai_status} /></div></div>
-              <b className="num">{baht(r.total_amount)}</b>
-            </div>))}</div>
-          <div className="pager"><button className="btn sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>ก่อนหน้า</button>
-            <span className="muted small">หน้า {page} / {pages} · {data.total} รายการ</span>
-            <button className="btn sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>ถัดไป</button></div>
-        </>)}
+        <div className="filters">
+          <div className="field" style={{ gridColumn: "span 2" }}><label htmlFor="aq">ค้นหา</label>
+            <div className="search"><Search size={16} /><input id="aq" className="input" placeholder="ค้นหาเลขที่เอกสาร ร้านค้า หรือชื่อพนักงาน" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+          <div className="field"><label htmlFor="aai">ผลการตรวจสอบ</label><select id="aai" className="input" value={ai} onChange={(e) => setAi(e.target.value)}>
+            <option value="">ทุกผลการตรวจสอบ</option><option value="PASS">ผ่านการตรวจสอบ</option><option value="REVIEW">ต้องตรวจสอบเพิ่มเติม</option><option value="FAIL">ไม่ผ่านการตรวจสอบ</option></select></div>
+          <div className="field"><label htmlFor="asort">เรียงตาม</label><select id="asort" className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
+            {SORT_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        </div>
+      </div>
+      {err && <div className="alert error" role="alert"><AlertCircle size={18} />{err}</div>}
+      <div className="card flush">
+        <ReceiptTable items={data?.items ?? null} role="accountant" page={page} pages={pages} total={data?.total ?? 0} onPage={setPage} loading={loading}
+          emptyText={queue ? "ไม่มีเอกสารที่รอตรวจสอบตามเงื่อนไขที่เลือก" : "ไม่พบเอกสารตามเงื่อนไขที่เลือก"} />
       </div>
     </div>
   );
@@ -184,9 +263,9 @@ export function AccountantReceipt() {
   const [r, setR] = useState<ReceiptDetail | null>(null);
   const [err, setErr] = useState("");
   const [act, setAct] = useState<Act>(null);
-  useEffect(() => { setR(null); api<ReceiptDetail>(`/api/receipts/${id}`).then(setR).catch((e) => setErr(e.message)); }, [id]);
-  if (err) return <div className="alert error">{err}</div>;
-  if (!r) return <Loading h={400} />;
+  useEffect(() => { setR(null); setErr(""); api<ReceiptDetail>(`/api/receipts/${id}`).then(setR).catch(() => setErr("ไม่พบเอกสารนี้")); }, [id]);
+  if (err) return <div className="page"><div className="alert error" role="alert"><AlertCircle size={18} />{err}</div><Link to="/a/receipts" className="btn" style={{ alignSelf: "flex-start" }}>กลับไปรายการเอกสาร</Link></div>;
+  if (!r) return <div className="page"><Loading h={500} /></div>;
   const open = ["SUBMITTED", "REVIEWING"].includes(r.status);
   const decide = (decision: string) => async (reason: string) => {
     setR(await post<ReceiptDetail>(`/api/receipts/${r.id}/decision`, { decision, reason }));
@@ -195,19 +274,19 @@ export function AccountantReceipt() {
   return (
     <>
       <ReceiptView r={r} setR={setR} actions={open ? <>
-        {r.status === "SUBMITTED" && <button className="btn" onClick={() => setAct("receive")}><Inbox size={16} />รับเอกสาร</button>}
-        <button className="btn warn" onClick={() => setAct("correction")}><RotateCcw size={16} />ส่งกลับแก้ไข</button>
+        {r.status === "SUBMITTED" && <button className="btn" onClick={() => setAct("receive")}><Inbox size={16} />รับเอกสารเข้าตรวจสอบ</button>}
+        <button className="btn warn" onClick={() => setAct("correction")}><RotateCcw size={16} />ส่งกลับให้แก้ไข</button>
         <button className="btn reject" onClick={() => setAct("reject")}><XCircle size={16} />ไม่อนุมัติ</button>
         <button className="btn approve" onClick={() => setAct("approve")}><CheckCircle2 size={16} />อนุมัติ</button>
-      </> : <span className="muted small">{r.decided_at ? `ตัดสินเมื่อ ${thDate(r.decided_at, true)} โดย ${r.reviewer?.full_name ?? "—"}` : ""}</span>} />
+      </> : r.status === "APPROVED" ? <></> : <span className="muted small">{r.decided_at ? `ตัดสินเมื่อ ${thDate(r.decided_at, true)} โดย ${r.reviewer?.full_name ?? "—"}` : ""}</span>} />
       {act === "receive" && <ConfirmModal title="รับเอกสารเข้าตรวจสอบ?" message="สถานะจะเปลี่ยนเป็น “กำลังตรวจสอบ” และพนักงานจะเห็นว่าฝ่ายบัญชีรับเรื่องแล้ว" confirmText="รับเอกสาร"
-        onClose={() => setAct(null)} onConfirm={async () => { setR(await post(`/api/receipts/${r.id}/receive`)); toast("ฝ่ายบัญชีรับเอกสารแล้ว"); }} />}
+        onClose={() => setAct(null)} onConfirm={async () => { setR(await post(`/api/receipts/${r.id}/receive`)); toast("รับเอกสารเข้าตรวจสอบแล้ว"); }} />}
       {act === "approve" && <ConfirmModal title="อนุมัติการเบิกนี้?" tone="approve" confirmText="ยืนยันอนุมัติ"
-        message={<>ยอด <b>{baht(r.total_amount)} บาท</b> ของ {r.owner.full_name}{r.ai_status !== "PASS" && <div className="alert warn" style={{ marginTop: 8 }}>ผลตรวจ AI ยังไม่ผ่านทุกข้อ — ต้องระบุเหตุผลประกอบการอนุมัติ</div>}</>}
-        needReason={r.ai_status !== "PASS"} reasonLabel="เหตุผลประกอบ" onClose={() => setAct(null)} onConfirm={decide("APPROVED")} />}
-      {act === "reject" && <ConfirmModal title="ไม่อนุมัติเอกสารนี้?" tone="reject" confirmText="ยืนยันไม่อนุมัติ" message="พนักงานจะเห็นเหตุผลที่ระบุ" needReason
+        message={<>ยอด <b>{baht(r.total_amount)} บาท</b> ของ {r.owner.full_name}{r.ai_status !== "PASS" && <div className="alert warn" style={{ marginTop: 8 }}><AlertCircle size={18} />เอกสารนี้ยังไม่ผ่านการตรวจสอบทุกรายการ กรุณาระบุเหตุผลประกอบการอนุมัติ</div>}</>}
+        needReason={r.ai_status !== "PASS"} reasonLabel="เหตุผลประกอบการอนุมัติ" onClose={() => setAct(null)} onConfirm={decide("APPROVED")} />}
+      {act === "reject" && <ConfirmModal title="ไม่อนุมัติเอกสารนี้?" tone="reject" confirmText="ยืนยันไม่อนุมัติ" message="พนักงานจะเห็นเหตุผลที่ระบุ" needReason reasonLabel="เหตุผลที่ไม่อนุมัติ"
         onClose={() => setAct(null)} onConfirm={decide("REJECTED")} />}
-      {act === "correction" && <ConfirmModal title="ส่งกลับให้พนักงานแก้ไข" tone="warn" confirmText="ส่งกลับ" message="ระบุสิ่งที่ต้องแก้ เพื่อให้พนักงานแก้ได้ถูกจุด" needReason
+      {act === "correction" && <ConfirmModal title="ส่งกลับให้พนักงานแก้ไข" tone="warn" confirmText="ส่งกลับ" message="ระบุสิ่งที่ต้องแก้ไข เพื่อให้พนักงานแก้ไขได้ถูกจุด" needReason
         reasonLabel="สิ่งที่ต้องแก้ไข" onClose={() => setAct(null)} onConfirm={decide("NEED_CORRECTION")} />}
     </>
   );
@@ -218,90 +297,96 @@ export function ExportPage() {
   const toast = useToast();
   const [f, setF] = useState<Filters>({ ...EMPTY, status: "APPROVED" });
   const [busy, setBusy] = useState("");
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => { setCount(null); api<{ total: number }>(`/api/receipts?${qs({ ...f, page_size: "1" })}`).then((r) => setCount(r.total)).catch(() => setCount(null)); }, [f]);
   const run = async (kind: string, file: string) => {
     setBusy(kind);
-    try { await download(`/api/export/${kind}?${qs(f)}`, file); toast(`ดาวน์โหลด ${file} แล้ว`); }
-    catch (e: any) { toast(e.message, "error"); } finally { setBusy(""); }
+    try { await download(`/api/export/${kind}?${qs(f)}`, file); toast(`ดาวน์โหลดไฟล์ ${file} แล้ว`); }
+    catch (e: any) { toast(e.message || "ไม่สามารถสร้างไฟล์ได้ในขณะนี้ กรุณาลองอีกครั้ง", "error"); } finally { setBusy(""); }
   };
   const items: [string, string, string, JSX.Element, string][] = [
-    ["excel", "expense_export.xlsx", "Excel 3 Sheet", <FileSpreadsheet size={26} color="#5DAFA3" />, "ยอดจ่ายรายคน · รายการ + GL Code · ภาษีซื้อ"],
-    ["csv", "expense_export.csv", "CSV", <FileText size={26} color="#5DAFA3" />, "สำหรับนำเข้าโปรแกรมบัญชี (UTF-8)"],
-    ["json", "expense_export.json", "JSON", <FileJson size={26} color="#5DAFA3" />, "สำหรับเชื่อมต่อระบบอื่นผ่าน API"],
-    ["images.zip", "receipt_images.zip", "ZIP รูปใบกำกับ", <FileArchive size={26} color="#5DAFA3" />, "ไฟล์ต้นฉบับ + manifest.csv ตั้งชื่อ วันที่_รหัสพนักงาน_เลขเอกสาร"],
+    ["excel", "expense_export.xlsx", "รายงาน Excel", <FileSpreadsheet size={28} color="#0B7F60" />, "ยอดจ่ายรายคน รายการพร้อม GL Code และภาษีซื้อ (3 แผ่นงาน)"],
+    ["csv", "expense_export.csv", "ไฟล์ CSV", <FileText size={28} color="#0B7F60" />, "สำหรับนำเข้าโปรแกรมบัญชี (UTF-8)"],
+    ["json", "expense_export.json", "ไฟล์ JSON", <FileJson size={28} color="#0B7F60" />, "สำหรับเชื่อมต่อกับระบบอื่น"],
+    ["images.zip", "receipt_images.zip", "ภาพเอกสารต้นฉบับ (ZIP)", <FileArchive size={28} color="#0B7F60" />, "ไฟล์ภาพต้นฉบับพร้อมรายการ ตั้งชื่อเป็น วันที่_รหัสพนักงาน_เลขที่เอกสาร"],
   ];
   return (
-    <div className="stack">
-      <div><h1>Export ข้อมูล</h1><div className="muted">เลือกเงื่อนไข แล้วดาวน์โหลดไฟล์ (ค่าเริ่มต้น: เฉพาะรายการที่อนุมัติแล้ว)</div></div>
+    <div className="page">
+      <PageHead title="รายงานและส่งออก" sub="เลือกเงื่อนไข แล้วดาวน์โหลดข้อมูล ค่าเริ่มต้นคือเฉพาะเอกสารที่อนุมัติแล้ว" />
       <FilterBar f={f} setF={setF} />
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+      <div className="muted">{count === null ? "กำลังนับจำนวนเอกสาร…" : count === 0 ? <span className="req">ไม่มีเอกสารตามเงื่อนไขนี้ ไฟล์ที่ส่งออกจะว่างเปล่า</span> : <>จะส่งออกเอกสาร <b className="num">{count.toLocaleString("th-TH")}</b> ฉบับ</>}</div>
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
         {items.map(([k, file, label, icon, desc]) => (
-          <div key={k} className="card stack" style={{ gap: 8 }}>{icon}<b>{label}</b><span className="muted small">{desc}</span>
-            <button className="btn primary" disabled={!!busy} onClick={() => run(k, file)}><Download size={16} />{busy === k ? "กำลังสร้างไฟล์…" : "ดาวน์โหลด"}</button></div>
+          <div key={k} className="card stack-sm">{icon}<b>{label}</b><span className="muted small" style={{ flex: 1 }}>{desc}</span>
+            <button className="btn primary" disabled={!!busy || count === 0} onClick={() => run(k, file)}><Download size={16} />{busy === k ? "กำลังสร้างไฟล์…" : "ดาวน์โหลด"}</button></div>
         ))}
       </div>
     </div>
   );
 }
 
-/* ================================================================ settings */
+/* ================================================================ settings (company + processing stats) */
 export function SettingsPage() {
   const toast = useToast();
   const [co, setCo] = useState<any>(null);
-  const [cats, setCats] = useState<any[]>([]);
-  const [logs, setLogs] = useState<any[] | null>(null);
+  const [cats, setCats] = useState<any[] | null>(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    api("/api/company").then((c) => setCo(c ?? { name: "", name_en: "", tax_id: "", address: "", province: "" }));
-    api("/api/categories").then(setCats); api("/api/audit-logs?limit=50").then(setLogs).catch(() => setLogs([]));
+    api("/api/company").then((c) => setCo(c ?? { name: "", name_en: "", tax_id: "", address: "", province: "" })).catch(() => setCo({ name: "", name_en: "", tax_id: "", address: "", province: "" }));
+    api("/api/categories").then(setCats).catch(() => setCats([]));
   }, []);
-  const saveCo = async () => {
-    try { setCo(await put("/api/company", co)); toast("บันทึกข้อมูลบริษัทแล้ว — เอกสารใหม่จะตรวจกับข้อมูลนี้"); }
-    catch (e: any) { toast(e.message, "error"); }
-  };
   const saveGl = async (code: string, gl: string) => {
-    try { setCats(await put(`/api/categories/${code}`, { gl_code: gl })); toast("บันทึก GL Code แล้ว"); }
-    catch (e: any) { toast(e.message, "error"); }
+    try { setCats(await put(`/api/categories/${code}`, { gl_code: gl })); toast("บันทึกรหัสบัญชีแล้ว"); }
+    catch (e: any) { toast(e.message || "ไม่สามารถบันทึกข้อมูลได้ในขณะนี้ กรุณาลองอีกครั้ง", "error"); }
+  };
+  const taxBad = co && co.tax_id && !/^\d{13}$/.test(String(co.tax_id));
+  const saveCo = async () => {
+    if (taxBad || busy) return;
+    setBusy(true);
+    try { setCo(await put("/api/company", co)); toast("บันทึกข้อมูลบริษัทแล้ว เอกสารที่ส่งใหม่จะตรวจสอบกับข้อมูลนี้"); }
+    catch (e: any) { toast(e.message || "ไม่สามารถบันทึกข้อมูลได้ในขณะนี้ กรุณาลองอีกครั้ง", "error"); } finally { setBusy(false); }
   };
   return (
-    <div className="stack">
-      <h1>ตั้งค่า (Master Data)</h1>
-      <div className="two-col">
+    <div className="page">
+      <PageHead title="ตั้งค่าระบบ" sub="ข้อมูลบริษัทที่ใช้ตรวจสอบเอกสาร และรหัสบัญชีสำหรับไฟล์ส่งออก" />
+      <div className="dash-grid">
         <div className="card stack">
-          <h2>ข้อมูลบริษัท (ใช้ตรวจ E6 / R2 / R3)</h2>
+          <h2>ข้อมูลบริษัท</h2>
           {!co ? <Loading /> : <>
-            <div className="field"><label htmlFor="cn">ชื่อบริษัท</label><input id="cn" className="input" value={co.name} onChange={(e) => setCo({ ...co, name: e.target.value })} />
-              <span className="help">ถ้าเว้นว่าง ระบบจะข้ามการตรวจชื่อ (R2 = ไม่เกี่ยวข้อง)</span></div>
-            <div className="field"><label htmlFor="cne">ชื่อบริษัทภาษาอังกฤษ</label><input id="cne" className="input" value={co.name_en ?? ""} onChange={(e) => setCo({ ...co, name_en: e.target.value })} />
-              <span className="help">ใช้ตรวจใบเสร็จที่ออกในนามบริษัทเป็นภาษาอังกฤษ (E6 / R2)</span></div>
-            <div className="field"><label htmlFor="ct">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input id="ct" className="input num" inputMode="numeric" value={co.tax_id} onChange={(e) => setCo({ ...co, tax_id: e.target.value })} /></div>
-            <div className="field"><label htmlFor="ca">ที่อยู่</label><textarea id="ca" rows={2} className="input" value={co.address} onChange={(e) => setCo({ ...co, address: e.target.value })} /></div>
-            <div className="field"><label htmlFor="cp">จังหวัดที่ตั้ง (ใช้ตรวจค่าที่พักต่างจังหวัด)</label><input id="cp" className="input" value={co.province} onChange={(e) => setCo({ ...co, province: e.target.value })} /></div>
-            <div><button className="btn primary" onClick={saveCo}><Save size={16} />บันทึก</button></div>
+            <div className="form-grid">
+              <div className="field wide"><label htmlFor="cn">ชื่อบริษัท</label><input id="cn" className="input" value={co.name} onChange={(e) => setCo({ ...co, name: e.target.value })} />
+                <span className="help">หากเว้นว่าง ระบบจะไม่ตรวจสอบชื่อผู้ซื้อในเอกสาร</span></div>
+              <div className="field wide"><label htmlFor="cne">ชื่อบริษัทภาษาอังกฤษ</label><input id="cne" className="input" value={co.name_en ?? ""} onChange={(e) => setCo({ ...co, name_en: e.target.value })} />
+                <span className="help">ใช้ตรวจสอบเอกสารที่ออกในนามบริษัทเป็นภาษาอังกฤษ</span></div>
+              <div className="field"><label htmlFor="ct">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label>
+                <input id="ct" className={`input num ${taxBad ? "invalid" : ""}`} inputMode="numeric" value={co.tax_id} onChange={(e) => setCo({ ...co, tax_id: e.target.value })} />
+                {taxBad && <span className="err">เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก และเป็นตัวเลขเท่านั้น</span>}</div>
+              <div className="field"><label htmlFor="cp">จังหวัดที่ตั้ง</label><input id="cp" className="input" value={co.province} onChange={(e) => setCo({ ...co, province: e.target.value })} />
+                <span className="help">ใช้ตรวจสอบค่าที่พักในจังหวัดเดียวกับที่ตั้งบริษัท</span></div>
+              <div className="field wide"><label htmlFor="ca">ที่อยู่</label><textarea id="ca" rows={2} className="input" value={co.address} onChange={(e) => setCo({ ...co, address: e.target.value })} /></div>
+            </div>
+            <div><button className="btn primary" onClick={saveCo} disabled={!!taxBad || busy}><Save size={16} />บันทึกข้อมูลบริษัท</button></div>
           </>}
         </div>
         <div className="card stack">
-          <h2>หมวดค่าใช้จ่ายและ GL Code</h2>
-          <div className="help">GL Code ต้องกำหนดโดยฝ่ายบัญชี — ถ้ายังไม่กำหนด ไฟล์ Export จะแสดง “ยังไม่กำหนด” (ระบบไม่สร้างรหัสเอง)</div>
-          {cats.map((c) => <GlRow key={c.code} c={c} onSave={saveGl} />)}
+          <div><h2>รหัสบัญชี (GL Code)</h2>
+            <div className="muted small" style={{ marginTop: 4 }}>ใช้ในไฟล์ Excel ที่ส่งออก ตั้งครั้งเดียว หากยังไม่กำหนด ไฟล์จะแสดง “ยังไม่กำหนด”</div></div>
+          {!cats ? <Loading /> : <div>{cats.map((c) => <GlRow key={c.code} c={c} onSave={saveGl} />)}</div>}
         </div>
-      </div>
-      <div className="card"><h2>Audit Log ล่าสุด</h2>
-        {!logs ? <Loading /> : logs.length === 0 ? <Empty>ยังไม่มีบันทึก</Empty> : (
-          <div className="table-wrap"><table className="table"><thead><tr><th>เวลา</th><th>ผู้ทำ</th><th>การกระทำ</th><th>เอกสาร</th><th>รายละเอียด</th></tr></thead>
-            <tbody>{logs.map((a) => <tr key={a.id}><td className="small">{thDate(a.at, true)}</td><td>{a.actor}</td><td>{a.action}</td>
-              <td>{a.entity === "receipt" && a.entity_id ? `#${a.entity_id}` : a.entity}</td>
-              <td className="small" style={{ maxWidth: 420 }}><code style={{ wordBreak: "break-all" }}>{a.new ? JSON.stringify(a.new) : a.note ?? ""}</code></td></tr>)}</tbody></table></div>)}
       </div>
     </div>
   );
 }
 
+/* ================================================================ categories & GL */
 function GlRow({ c, onSave }: { c: any; onSave: (code: string, gl: string) => void }) {
   const [v, setV] = useState(c.gl_code ?? "");
+  useEffect(() => setV(c.gl_code ?? ""), [c.gl_code]);
   return (
-    <div className="row">
-      <div style={{ flex: 1, minWidth: 160 }}><b>{c.name_th}</b><div className="muted small">{c.name_en}{!c.reimbursable && " · ไม่เบิกผ่านระบบ"}</div></div>
-      <input className="input" style={{ width: 140 }} placeholder="เช่น 5310-01" value={v} onChange={(e) => setV(e.target.value)} aria-label={`GL Code ${c.name_th}`} />
-      <button className="btn sm" disabled={v === (c.gl_code ?? "")} onClick={() => onSave(c.code, v)}>บันทึก</button>
+    <div className="list-item" style={{ padding: "12px 0" }}>
+      <div className="grow"><b>{CATEGORIES[c.code] ?? c.name_th}</b>{!c.reimbursable && <div className="faint small">ไม่เบิกผ่านระบบ</div>}</div>
+      <input className="input" style={{ width: 160 }} placeholder="ยังไม่กำหนด" value={v} onChange={(e) => setV(e.target.value)} aria-label={`GL Code ของ${c.name_th}`} />
+      <button className="btn sm primary" disabled={v === (c.gl_code ?? "")} onClick={() => onSave(c.code, v)}>บันทึก</button>
     </div>
   );
 }

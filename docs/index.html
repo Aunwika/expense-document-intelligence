@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expense Document Intelligence</title>
+<title>InvoCheck · ระบบตรวจใบเสร็จและใบกำกับภาษี</title>
+<link rel="icon" href="assets/invocheck-mark.svg">
 <meta name="description" content="ระบบตรวจใบเสร็จเบิกค่าใช้จ่ายพนักงานขาย — AI อ่าน กฎตัดสิน คนอนุมัติ (ฟรี รันบนเครื่อง)">
 <style>
-:root{--teal:#5DAFA3;--teal-d:#3E8C80;--sage:#A8C5A0;--bg:#F6FAF8;--card:#fff;--line:#DCE8E3;--text:#1F2D2B;--muted:#5F6E6A;
+:root{--teal:#22B07D;--teal-d:#0B7F60;--sage:#8EDBBE;--bg:#F3F7F5;--card:#fff;--line:#DCE8E3;--text:#12302B;--muted:#5F6E6A;
 --pass:#2F7A4C;--pass-bg:#E3F4EA;--fail:#B4483D;--fail-bg:#FBE8E5;--rev:#A86420;--rev-bg:#FDF1DE}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Sukhumvit Set","IBM Plex Sans Thai","Thonburi","Noto Sans Thai",system-ui,sans-serif}
 a{color:var(--teal-d)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{background:linear-gradient(135deg,#E8F4F1,#F3F8EE);border-bottom:1px solid var(--line)}
+header{background:linear-gradient(135deg,#E7F5EF,#F3F8F4);border-bottom:1px solid var(--line)}
 nav{display:flex;gap:18px;align-items:center;padding:14px 0;flex-wrap:wrap}
-nav b{flex:1;font-size:1.05rem}nav a{text-decoration:none;color:var(--muted);font-size:.95rem}
+nav .brand{flex:1;display:flex;align-items:center}nav .brand img{height:56px;display:block}nav a{text-decoration:none;color:var(--muted);font-size:.95rem}
 .hero{padding:42px 0 50px}.hero h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.25;margin:0 0 12px}
 .hero p{max-width:720px;color:var(--muted);font-size:1.08rem}
 .pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;margin:4px 6px 0 0}
@@ -44,7 +45,7 @@ footer{padding:30px 0;color:var(--muted);font-size:.9rem}
 </head>
 <body>
 <header><div class="wrap">
-  <nav><b>Expense Document Intelligence</b><a href="#how">ทำงานอย่างไร</a><a href="#data">ชุดข้อมูล</a><a href="#learn">การเรียนรู้</a><a href="#results">ผลประเมิน</a><a href="#gallery">ตัวอย่าง</a></nav>
+  <nav><span class="brand"><img src="assets/invocheck-logo.svg" alt="InvoCheck — Receipt &amp; Tax Invoice Verification"></span><a href="guide.html"><b style="color:var(--teal-d)">คู่มือการใช้งาน</b></a><a href="#how">ทำงานอย่างไร</a><a href="#data">ชุดข้อมูล</a><a href="#learn">การเรียนรู้</a><a href="#results">ผลประเมิน</a><a href="#gallery">ตัวอย่าง</a></nav>
   <div class="hero">
     <h1>ตรวจใบเสร็จเบิกค่าใช้จ่ายของทีมขาย<br>AI อ่าน · กฎตัดสิน · คนอนุมัติ</h1>
     <p>พนักงานถ่ายรูปใบเสร็จจากมือถือ ระบบตรวจคุณภาพภาพ ให้ AI บนเครื่องอ่านข้อมูล แล้วใช้กฎที่เป็นโค้ดตอบ 2 คำถาม:
@@ -93,7 +94,7 @@ footer{padding:30px 0;color:var(--muted);font-size:.9rem}
   <div class="gal" id="gal"></div>
 </div></section>
 
-<footer><div class="wrap">Expense Document Intelligence · โครงงานวิชา Document Intelligence · โค้ดทั้งหมดบน GitHub · ไม่มีค่าใช้จ่าย (ไม่มีบริการเสียเงิน)</div></footer>
+<footer><div class="wrap">InvoCheck · โครงงานวิชา Document Intelligence · โค้ดทั้งหมดบน GitHub · ไม่มีค่าใช้จ่าย (ไม่มีบริการเสียเงิน)</div></footer>
 
 <script src="data.js"></script>
 <script>

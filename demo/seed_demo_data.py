@@ -1,0 +1,191 @@
+"""Demo data for presenting the dashboard (6 months of fictional expense claims).
+
+    .venv/bin/python demo/seed_demo_data.py            # → storage/demo.db  (copy of storage/app.db + demo claims)
+    cd backend && DATABASE_URL=sqlite:///../storage/demo.db RECEIPT_MAX_AGE_DAYS=730 ../.venv/bin/uvicorn app.main:app --port 8000
+
+* Never touches storage/app.db: it copies it to storage/demo.db and adds claims there.
+* Every demo claim is marked is_mock=True (the document page shows "ข้อมูลจำลอง"), sellers are fictional "(ตัวอย่าง)",
+  and each image carries a "ข้อมูลตัวอย่าง" stamp. Re-run with --fresh to start over.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import random
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+
+SELLERS = {
+    "mobility": [("บริษัท แท็กซี่สะดวก (ตัวอย่าง) จำกัด", 120, 650), ("การเดินรถด่วน (ตัวอย่าง)", 45, 160),
+                 ("บริษัท น้ำมันไทยดี (ตัวอย่าง) จำกัด", 800, 2200), ("สายการบินสบาย (ตัวอย่าง)", 1500, 4200)],
+    "client_entertainment": [("ร้านอาหาร บ้านสวนริมน้ำ (ตัวอย่าง)", 1200, 6500), ("ภัตตาคาร ทองคำ (ตัวอย่าง) จำกัด", 2500, 9800),
+                             ("คาเฟ่ กาแฟดี (ตัวอย่าง)", 180, 900)],
+    "accommodation": [("โรงแรม ริเวอร์วิว (ตัวอย่าง) จำกัด", 1800, 5600), ("โรงแรม ภูเขาเขียว (ตัวอย่าง)", 1200, 4200)],
+    "office_comm": [("บริษัท เครื่องเขียนดี (ตัวอย่าง) จำกัด", 250, 3800), ("บริษัท ส่งด่วนทันใจ (ตัวอย่าง) จำกัด", 60, 480),
+                    ("บริษัท มือถือเน็ตแรง (ตัวอย่าง) จำกัด", 499, 1290)],
+}
+CAT_WEIGHT = {"mobility": 38, "client_entertainment": 24, "accommodation": 14, "office_comm": 24}
+MONTH_VOLUME = [9, 11, 12, 14, 15, 17]  # Jun → Nov 2026: a growing adoption curve
+TODAY = datetime(2026, 11, 29, 10, 0, tzinfo=timezone.utc)
+REASONS_CORRECTION = ["กรุณาแนบรายชื่อผู้เข้าร่วมเลี้ยงรับรอง", "ยอดรวมไม่ตรงกับใบเสร็จ กรุณาตรวจสอบอีกครั้ง",
+                      "กรุณาขอใบกำกับภาษีเต็มรูปจากร้านค้า"]
+REASONS_REJECT = ["ค่าใช้จ่ายส่วนตัว ไม่เกี่ยวกับงาน", "เอกสารซ้ำกับรายการที่เบิกไปแล้ว"]
+
+
+def tax_id(rnd: random.Random) -> str:
+    first = "0105" + "".join(str(rnd.randint(0, 9)) for _ in range(8))
+    s = sum(int(first[i]) * (13 - i) for i in range(12))
+    return first + str((11 - s % 11) % 10)
+
+
+def render_images(jobs: list[tuple[Path, dict]]) -> None:
+    """Fictional receipts rendered with a real browser so Thai text shapes correctly."""
+    from playwright.sync_api import sync_playwright
+    css = ("body{margin:0;background:#fff;font-family:'Sarabun','Thonburi',sans-serif;color:#222}"
+           ".p{width:380px;padding:26px 24px;position:relative}.c{text-align:center}h1{font-size:19px;margin:0}"
+           ".s{font-size:12.5px;line-height:1.55;color:#444}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}"
+           "td{padding:4px 0;border-bottom:1px dotted #bbb}.n{text-align:right}.t td{font-weight:700;font-size:15px;border:none;padding-top:8px}"
+           ".wm{position:absolute;inset:0;display:grid;place-items:center;color:rgba(11,127,96,.13);font:700 34px sans-serif;transform:rotate(-24deg)}"
+           ".foot{margin-top:14px;font-size:11px;color:#0B7F60;text-align:center;border-top:1px dashed #ccc;padding-top:8px}")
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(device_scale_factor=1.6)
+        for path, d in jobs:
+            rows = "".join(f"<tr><td>{it['description']}</td><td class='n'>{it['amount']:,.2f}</td></tr>" for it in d["items"])
+            html = (f"<!doctype html><meta charset='utf-8'><style>{css}</style><div class='p'><div class='c'><h1>{d['seller']}</h1>"
+                    f"<div class='s'>เลขประจำตัวผู้เสียภาษี {d['tax_id']}<br>ใบเสร็จรับเงิน / ใบกำกับภาษี</div></div>"
+                    f"<div class='s' style='margin-top:10px'>เลขที่ {d['no']}<br>วันที่ {d['date_th']}</div><table>{rows}"
+                    f"<tr><td>ยอดก่อนภาษี</td><td class='n'>{d['sub']:,.2f}</td></tr><tr><td>ภาษีมูลค่าเพิ่ม 7%</td><td class='n'>{d['vat']:,.2f}</td></tr>"
+                    f"<tr class='t'><td>รวมทั้งสิ้น</td><td class='n'>{d['total']:,.2f}</td></tr></table>"
+                    f"<div class='foot'>ข้อมูลตัวอย่างสำหรับสาธิตระบบ · ไม่ใช่ใบเสร็จจริง</div><div class='wm'>ข้อมูลตัวอย่าง</div></div>")
+            pg.set_content(html)
+            pg.locator(".p").screenshot(path=str(path))
+        b.close()
+
+
+TH_MONTH = ["", "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=str(ROOT / "storage" / "demo.db"))
+    ap.add_argument("--fresh", action="store_true", help="re-copy storage/app.db before adding demo claims")
+    args = ap.parse_args()
+    db_path = Path(args.db)
+    if args.fresh or not db_path.exists():
+        shutil.copyfile(ROOT / "storage" / "app.db", db_path)
+    os.environ["DATABASE_URL"] = f"sqlite:///{db_path}"
+    from sqlalchemy import select
+    from app.core import config, db
+    config.reset_settings_cache()
+    db.reset_engine()
+    db.init_db()
+    from app.core.db import ApprovalRecord, ExtractedData, Receipt, ReceiptImage, StatusHistory, User, ValidationResult
+
+    rnd = random.Random(2569)
+    S = db._SessionLocal() if db._SessionLocal else None
+    if S is None:
+        db.get_engine()
+        S = db._SessionLocal()
+    if S.scalar(select(Receipt).where(Receipt.provider == "demo-seed")):
+        print("demo claims already present — use --fresh to rebuild"); return
+    emps = S.scalars(select(User).where(User.role == "employee")).all()
+    acc = S.scalar(select(User).where(User.role == "accountant"))
+    img_dir = ROOT / "storage" / "uploads" / "demo" / db_path.stem   # one folder per database, so two demo DBs never share files
+    img_dir.mkdir(parents=True, exist_ok=True)
+    jobs, made = [], 0
+    for mi, volume in enumerate(MONTH_VOLUME):
+        month = 6 + mi
+        for k in range(volume):
+            cat = rnd.choices(list(CAT_WEIGHT), weights=list(CAT_WEIGHT.values()))[0]
+            seller, lo, hi = rnd.choice(SELLERS[cat])
+            total = round(rnd.uniform(lo, hi) / 1.07, 2) * 1.07
+            sub = round(total / 1.07, 2); vat = round(sub * 0.07, 2); total = round(sub + vat, 2)
+            day = rnd.randint(1, 28 if month != 11 else 27)
+            inv_date = datetime(2026, month, day, tzinfo=timezone.utc)
+            created = inv_date + timedelta(days=rnd.randint(0, 4), hours=rnd.randint(1, 9))
+            submitted = created + timedelta(hours=rnd.randint(1, 30))
+            recent = month == 11 and day >= 18
+            if recent:
+                status = rnd.choices(["SUBMITTED", "REVIEWING", "NEED_CORRECTION", "APPROVED"], [5, 3, 2, 2])[0]
+            elif month >= 10:
+                status = rnd.choices(["APPROVED", "REJECTED", "NEED_CORRECTION"], [16, 2, 1])[0]
+            else:
+                status = rnd.choices(["APPROVED", "REJECTED"], [17, 1])[0]
+            ai = rnd.choices(["PASS", "REVIEW", "FAIL"], [62, 30, 8])[0]
+            if status in ("NEED_CORRECTION", "REJECTED") and ai == "PASS":
+                ai = "REVIEW"
+            if status == "APPROVED" and ai == "FAIL":
+                ai = "REVIEW"
+            owner = rnd.choice(emps)
+            no = f"RC{month:02d}{day:02d}-{rnd.randint(1000, 9999)}"
+            items = [{"description": {"mobility": "ค่าบริการเดินทาง", "client_entertainment": "ค่าอาหารและเครื่องดื่ม",
+                                      "accommodation": "ค่าห้องพัก", "office_comm": "สินค้าและบริการสำนักงาน"}[cat], "amount": sub}]
+            tid = tax_id(rnd)
+            r = Receipt(owner_id=owner.id, status=status, ai_status=ai, category=cat, category_source="employee",
+                        category_confidence=0.9, provider="demo-seed", model=None, is_mock=True, latency_ms=None,
+                        created_at=created, submitted_at=submitted,
+                        client_name="คุณลูกค้า (ตัวอย่าง)" if cat == "client_entertainment" else None,
+                        client_company="บริษัท ลูกค้าดี (ตัวอย่าง) จำกัด" if cat == "client_entertainment" else None)
+            S.add(r); S.flush()
+            r.extracted = ExtractedData(document_type="tax_invoice_receipt", invoice_number=no, invoice_date=inv_date.date().isoformat(),
+                                        seller_name=seller, seller_tax_id=tid, subtotal=sub, vat_amount=vat, total_amount=total,
+                                        payment_status="paid", items=items, field_status={}, confidence={}, ai_values={}, edited_fields={},
+                                        raw_text=f"{seller}\nเลขที่ {no}\nรวมทั้งสิ้น {total:,.2f}\n(ข้อมูลตัวอย่างสำหรับสาธิตระบบ)")
+            checks = [("E1", "เป็นหลักฐานการจ่ายเงิน", "PASS", "เป็นใบเสร็จ/ใบกำกับภาษี"),
+                      ("E2", "ผู้ขายระบุตัวได้", "PASS", f"{seller} · {tid}"),
+                      ("E3", "เลขที่ วันที่ และอายุเอกสาร", "PASS", f"เลขที่ {no} · วันที่ {inv_date.date().isoformat()}"),
+                      ("E4", "ยอดเงิน (บาท)", "PASS", f"{total:,.2f} บาท"),
+                      ("E5", "ตัวเลขสอดคล้องกัน", "PASS", "ยอดก่อนภาษี + VAT 7% = ยอดรวม"),
+                      ("E6", "ออกในนามใคร", "PASS", "ไม่ระบุผู้ซื้อ (ใบเสร็จเงินสด)"),
+                      ("E7", "เพื่อกิจการ (หมวดค่าใช้จ่าย)", "PASS", "หมวดตรงกับรายการ"),
+                      ("E8", "เอกสารซ้ำ", "PASS", "ไม่พบเอกสารซ้ำในระบบ")]
+            if ai == "REVIEW":
+                i = rnd.choice([2, 5, 6])
+                checks[i] = (checks[i][0], checks[i][1], "REVIEW", {2: "วันที่อ่านไม่ชัด กรุณาตรวจสอบ", 5: "ออกในนามบุคคลอื่น กรุณาตรวจสอบ",
+                                                                     6: "ไม่มั่นใจหมวด กรุณาเลือกหมวดเอง"}[i])
+            if ai == "FAIL":
+                checks[4] = ("E5", "ตัวเลขสอดคล้องกัน", "FAIL", "ยอดก่อนภาษี + VAT ไม่เท่ากับยอดรวม")
+            for code, name, st, msg in checks:
+                S.add(ValidationResult(receipt_id=r.id, rule_code=code, rule_name=f"{code} {name}", status=st, message=msg, details={}))
+            S.add(ValidationResult(receipt_id=r.id, rule_code="R1", rule_name="R1 ประเภทเอกสาร", status="FAIL",
+                                   message="ไม่ได้ออกในนามบริษัท — ขอคืนภาษีซื้อไม่ได้", details={}))
+            hist = [(None, "DRAFT", owner.id, "อัปโหลดเอกสาร", created), ("DRAFT", "SUBMITTED", owner.id, None, submitted)]
+            t = submitted
+            if status != "SUBMITTED":
+                t = submitted + timedelta(hours=rnd.randint(2, 40)); hist.append(("SUBMITTED", "REVIEWING", acc.id, None, t))
+            if status in ("APPROVED", "REJECTED", "NEED_CORRECTION"):
+                t = t + timedelta(hours=rnd.randint(1, 20))
+                note = {"APPROVED": None, "REJECTED": rnd.choice(REASONS_REJECT), "NEED_CORRECTION": rnd.choice(REASONS_CORRECTION)}[status]
+                if status == "APPROVED" and ai != "PASS":
+                    note = "ตรวจกับเอกสารต้นฉบับแล้ว ถูกต้อง"
+                hist.append(("REVIEWING", status, acc.id, note, t))
+                S.add(ApprovalRecord(receipt_id=r.id, actor_id=acc.id, decision=status, reason=note, created_at=t))
+                if status != "NEED_CORRECTION":
+                    r.decided_at, r.reviewer_id = t, acc.id
+            for f, to, actor, note, at in hist:
+                S.add(StatusHistory(receipt_id=r.id, actor_id=actor, from_status=f, to_status=to, note=note, created_at=at))
+            img = img_dir / f"demo_{r.id}.png"
+            jobs.append((img, {"seller": seller, "tax_id": tid, "no": no, "date_th": f"{day} {TH_MONTH[month]} 2569",
+                               "items": items, "sub": sub, "vat": vat, "total": total}))
+            S.add(ReceiptImage(receipt_id=r.id, stored_path=str(img), preview_path=str(img), original_name=f"demo_{r.id}.png",
+                               mime_type="image/png", size_bytes=0, sha256=hashlib.sha256(str(img).encode()).hexdigest()))
+            made += 1
+    S.commit()
+    render_images(jobs)
+    for img in S.scalars(select(ReceiptImage).where(ReceiptImage.original_name.like("demo_%"))).all():
+        p = Path(img.stored_path)
+        if p.exists():
+            img.size_bytes = p.stat().st_size
+    S.commit()
+    print(f"added {made} demo claims → {db_path}")
+
+
+if __name__ == "__main__":
+    main()

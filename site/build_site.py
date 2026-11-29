@@ -43,6 +43,9 @@ def main() -> None:
         data[key] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
     (DOCS / "data.js").write_text("window.SITE = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
     shutil.copyfile(ROOT / "site/index.html", DOCS / "index.html")
+    shutil.copyfile(ROOT / "site/guide.html", DOCS / "guide.html")   # user guide (screenshots live in docs/assets/guide)
+    for name in ("invocheck-logo.svg", "invocheck-mark.svg"):
+        shutil.copyfile(ROOT / "brand" / name, ASSETS / name)
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     print(f"docs/ ready: {len(gallery)} gallery images, metrics: {[k for k in ('quality', 'category', 'real') if data[k]]}")
 

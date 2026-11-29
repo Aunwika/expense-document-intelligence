@@ -25,8 +25,8 @@ from .pipeline.run import PipelineResult, decision, evaluate, process_document
 from .pipeline.schema import KEY_FIELDS
 
 STATUS_TH = {
-    "DRAFT": "ฉบับร่าง", "SUBMITTED": "ส่งแล้ว รอฝ่ายบัญชี", "REVIEWING": "ฝ่ายบัญชีกำลังตรวจสอบ",
-    "NEED_CORRECTION": "ส่งกลับให้แก้ไข", "APPROVED": "อนุมัติแล้ว", "REJECTED": "ไม่อนุมัติ",
+    "DRAFT": "ฉบับร่าง", "SUBMITTED": "รอตรวจสอบ", "REVIEWING": "กำลังตรวจสอบ",
+    "NEED_CORRECTION": "ต้องแก้ไข", "APPROVED": "อนุมัติแล้ว", "REJECTED": "ไม่อนุมัติ",
 }
 EDITABLE_BY_EMPLOYEE = {"DRAFT", "NEED_CORRECTION"}
 EDITABLE_BY_ACCOUNTANT = {"SUBMITTED", "REVIEWING"}
