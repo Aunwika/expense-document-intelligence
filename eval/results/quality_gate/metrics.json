@@ -1,0 +1,72 @@
+{
+ "threshold": 0.46,
+ "train": {
+  "n": 247,
+  "learned": {
+   "tp": 87,
+   "fp": 10,
+   "fn": 8,
+   "tn": 142,
+   "precision": 0.8969,
+   "recall": 0.9158,
+   "false_block_rate": 0.0658,
+   "accuracy": 0.9271
+  },
+  "round1_rules": {
+   "tp": 87,
+   "fp": 52,
+   "fn": 8,
+   "tn": 100,
+   "precision": 0.6259,
+   "recall": 0.9158,
+   "false_block_rate": 0.3421,
+   "accuracy": 0.7571
+  }
+ },
+ "dev": {
+  "n": 117,
+  "learned": {
+   "tp": 43,
+   "fp": 3,
+   "fn": 2,
+   "tn": 69,
+   "precision": 0.9348,
+   "recall": 0.9556,
+   "false_block_rate": 0.0417,
+   "accuracy": 0.9573
+  },
+  "round1_rules": {
+   "tp": 39,
+   "fp": 14,
+   "fn": 6,
+   "tn": 58,
+   "precision": 0.7358,
+   "recall": 0.8667,
+   "false_block_rate": 0.1944,
+   "accuracy": 0.8291
+  }
+ },
+ "test": {
+  "n": 169,
+  "learned": {
+   "tp": 59,
+   "fp": 7,
+   "fn": 6,
+   "tn": 97,
+   "precision": 0.8939,
+   "recall": 0.9077,
+   "false_block_rate": 0.0673,
+   "accuracy": 0.9231
+  },
+  "round1_rules": {
+   "tp": 56,
+   "fp": 17,
+   "fn": 9,
+   "tn": 87,
+   "precision": 0.7671,
+   "recall": 0.8615,
+   "false_block_rate": 0.1635,
+   "accuracy": 0.8462
+  }
+ }
+}

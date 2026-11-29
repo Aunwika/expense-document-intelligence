@@ -168,7 +168,7 @@ def duplicate_info(rid: int, user: User = Depends(get_current_user), db: Session
 
 class ReceiptEdit(BaseModel):
     fields: dict[str, Any] = Field(default_factory=dict)
-    category: Optional[Literal["mobility", "client_entertainment", "accommodation", "not_reimbursable"]] = None
+    category: Optional[Literal["mobility", "client_entertainment", "accommodation", "office_comm", "not_reimbursable"]] = None
     client_name: Optional[str] = None
     client_company: Optional[str] = None
     note: Optional[str] = None

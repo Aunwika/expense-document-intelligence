@@ -9,6 +9,7 @@ export interface ReceiptSummary {
   reviewer: { id: number; full_name: string } | null; created_at: string; submitted_at: string | null; decided_at: string | null;
   seller_name: string | null; invoice_number: string | null; invoice_date: string | null; total_amount: number | null;
   category: string | null; category_label: string | null; is_mock: boolean; fail_count: number; review_count: number;
+  vat_claimable: boolean; fine_category: string | null; fine_category_label: string | null;
 }
 export interface ReceiptDetail extends ReceiptSummary {
   fields: Record<string, FieldVal>; items: { description: string; amount: number | null }[]; raw_text: string | null;
@@ -119,11 +120,12 @@ export const FIELD_LABELS: Record<string, string> = {
 };
 export const DOC_TYPES: Record<string, string> = {
   tax_invoice_full: "ใบกำกับภาษีเต็มรูป", tax_invoice_receipt: "ใบกำกับภาษี/ใบเสร็จรับเงิน",
-  tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ", general_receipt: "ใบเสร็จทั่วไป", other: "เอกสารอื่น", unknown: "ระบุไม่ได้",
+  tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ", general_receipt: "ใบเสร็จทั่วไป", bill: "ใบแจ้งรายการ (ยังไม่ใช่ใบเสร็จ)",
+  other: "เอกสารอื่น", unknown: "ระบุไม่ได้",
 };
 export const CATEGORIES: Record<string, string> = {
-  mobility: "ค่าเดินทาง", client_entertainment: "ค่ารับรองลูกค้า", accommodation: "ค่าที่พักต่างจังหวัด",
-  not_reimbursable: "ไม่อยู่ในหมวดที่เบิกได้",
+  mobility: "ค่าเดินทาง", client_entertainment: "ค่ารับรองลูกค้า/อาหาร", accommodation: "ค่าที่พัก",
+  office_comm: "ค่าสื่อสาร/สำนักงาน/ส่งพัสดุ", not_reimbursable: "ไม่อยู่ในหมวดที่เบิกได้",
 };
 export const STATUS_TH: Record<string, string> = {
   DRAFT: "ฉบับร่าง", SUBMITTED: "ส่งแล้ว รอฝ่ายบัญชี", REVIEWING: "กำลังตรวจสอบ", NEED_CORRECTION: "ส่งกลับให้แก้ไข",

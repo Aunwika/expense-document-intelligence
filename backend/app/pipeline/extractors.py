@@ -47,13 +47,16 @@ SYSTEM_PROMPT = """คุณคือระบบอ่านเอกสาร�
    - tax_invoice_full: หัวเอกสาร "ใบกำกับภาษี" (เต็มรูป) มีข้อมูลผู้ซื้อ
    - tax_invoice_receipt: "ใบกำกับภาษี/ใบเสร็จรับเงิน" หรือ "ใบเสร็จรับเงิน/ใบกำกับภาษี"
    - tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ" หรือ ABB / POS แบบย่อที่ไม่มีข้อมูลผู้ซื้อ
-   - general_receipt: ใบเสร็จรับเงิน/บิลเงินสดที่ไม่ใช่ใบกำกับภาษี
-   - other: เอกสารอื่นที่ไม่ใช่ใบเสร็จ; unknown: ระบุไม่ได้
+   - general_receipt: ใบเสร็จรับเงิน/บิลเงินสด/Receipt ที่ไม่ใช่ใบกำกับภาษี
+   - bill: "บิล", "ใบแจ้งรายการ", "ใบตรวจสอบเพื่อการชำระเงิน", "Check bill" — ยังไม่ใช่หลักฐานว่าจ่ายเงินแล้ว
+   - other: เอกสารอื่นที่ไม่ใช่ใบเสร็จ (เมนู ใบเสนอราคา สลิปโอนเงิน ใบยืนยันการจอง); unknown: ระบุไม่ได้
+   invoice_number = เลขที่ใบเสร็จ/ใบกำกับภาษี (Receipt No., Tax Invoice No., RCPT#, เลขที่) — ไม่ใช่ POS ID, เลขคิว, เลขโต๊ะ หรือเลขสมาชิก
+   currency = สกุลเงินที่พิมพ์ (THB ถ้าเป็นเงินบาทหรือไม่ระบุ)
 8. category (เดาจากชื่อร้านและรายการ):
    - mobility: น้ำมัน ทางด่วน/มอเตอร์เวย์ ที่จอดรถ แท็กซี่/Grab
    - client_entertainment: อาหาร เครื่องดื่ม ของขวัญ (รับรองลูกค้า)
    - accommodation: โรงแรม ที่พัก
-   - not_reimbursable: ค่าโทรศัพท์ ค่าส่งพัสดุ และอื่น ๆ ที่ไม่อยู่ใน 3 หมวด
+   - not_reimbursable: ของใช้ส่วนตัว ของชำ ค่าไฟบ้าน และอื่น ๆ ที่ไม่ใช่ค่าใช้จ่ายทำงาน
    - unknown: ไม่มั่นใจ — ระบุ category_confidence ตามจริงและเหตุผลสั้น ๆ เป็นภาษาไทยใน category_reason
 9. image_report: บอกว่าเห็นเอกสารครบหรือไม่ แสงสะท้อนบังข้อความสำคัญหรือไม่ และภาพเป็นเอกสารการเงินหรือไม่
 10. raw_text: ถอดข้อความทั้งหมดบนเอกสาร (บรรทัดละรายการ)
@@ -144,7 +147,7 @@ class MockExtractor:
 
     def __init__(self, labels_path: Optional[Path] = None):
         self.by_hash: dict[str, dict] = {}
-        p = labels_path or Path(__file__).resolve().parents[3] / "dataset" / "labels.jsonl"
+        p = labels_path or Path(__file__).resolve().parents[3] / "dataset" / "real" / "labels_public.jsonl"
         if p.exists():
             for line in p.read_text(encoding="utf-8").splitlines():
                 if line.strip():
@@ -161,8 +164,12 @@ class MockExtractor:
         sha = hashlib.sha256(image_jpeg).hexdigest()
         row = self.by_hash.get(sha) or (self.by_hash.get(self.current_file_sha) if self.current_file_sha else None)
         if row:
-            gt = row["ground_truth"]
-            ex = Extraction(**{k: gt.get(k) for k in Extraction.model_fields if k in gt and k != "fields"})
+            from .learned import COARSE
+            gt = dict(row["ground_truth"])
+            gt["document_type"] = {"invoice_receipt": "general_receipt"}.get(gt.get("document_type"), gt.get("document_type"))
+            if gt.get("category") in COARSE:  # labels carry the fine 15-class category
+                gt["category"] = COARSE[gt["category"]] if COARSE[gt["category"]] != "office_comm" else "not_reimbursable"
+            ex = Extraction(**{k: gt.get(k) for k in Extraction.model_fields if k in gt and k not in ("fields", "category")})
             ex.items = [LineItem(**i) for i in gt.get("items", [])]
             ex.fields = [FieldInfo(field=k, state=gt.get("field_status", {}).get(k, "present"), confidence=1.0)
                          for k in KEY_FIELDS]

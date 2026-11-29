@@ -31,6 +31,7 @@ MESSAGES = {
     "blurry": ("block", "ภาพไม่ชัด (เบลอ)", "ถือกล้องให้นิ่ง แตะหน้าจอเพื่อโฟกัสที่ตัวหนังสือ แล้วถ่ายใหม่"),
     "too_dark": ("block", "ภาพมืดเกินไป", "ถ่ายในบริเวณที่มีแสงเพียงพอ หรือเปิดไฟแฟลช"),
     "washed_out": ("warn", "ภาพสว่างจ้าเกินไป", "หลีกเลี่ยงแสงแดดส่องตรง หรือลดความสว่าง"),
+    "washed_out_block": ("block", "ภาพสว่างจ้าจนตัวหนังสือหาย", "หลีกเลี่ยงแสงแดดส่องตรง ปิดแฟลช แล้วถ่ายใหม่"),
     "noisy": ("warn", "ภาพมีสัญญาณรบกวน (Noise) มาก", "ถ่ายในที่สว่างขึ้นเพื่อลด noise"),
     "skewed": ("warn", "ภาพเอียง", "วางเอกสารให้ตรงกับกรอบกล้อง (ระบบปรับให้ตรงอัตโนมัติแล้ว)"),
     "glare": ("warn", "พบแสงสะท้อนบนเอกสาร", "ปรับมุมถ่ายภาพเพื่อเลี่ยงแสงสะท้อนจากไฟหรือหน้าต่าง"),
@@ -126,6 +127,36 @@ def crop_ink_fraction(gray: np.ndarray) -> float:
     return float(max(x.mean() for x in bands))
 
 
+def tile_sharpness(gray: np.ndarray, tile: int = 64) -> tuple[float, float]:
+    """Sharpness where the text is: Laplacian variance per tile → 90th percentile + share of 'sharp' tiles.
+    A whole-image average is dragged down by a plain table top; the best tiles are the printed text."""
+    lap = cv2.Laplacian(gray, cv2.CV_32F)
+    h, w = gray.shape
+    vals = [float(lap[y:y + tile, x:x + tile].var()) for y in range(0, h - tile + 1, tile) for x in range(0, w - tile + 1, tile)]
+    if not vals:
+        return 0.0, 0.0
+    v = np.array(vals)
+    return float(np.percentile(v, 90)), float((v > 400).mean())
+
+
+def learned_features(rgb: np.ndarray, m: dict[str, float], gray: np.ndarray) -> dict[str, float]:
+    p90, share = tile_sharpness(gray)
+    return {"tile_sharp_p90": round(p90, 1), "sharp_tile_share": round(share, 4),
+            "bright_frac": round(float((gray >= 250).mean()), 4), "dark_frac": round(float((gray <= 40).mean()), 4),
+            "min_side": float(min(rgb.shape[:2]))}
+
+
+def _reason(m: dict[str, float]) -> str:
+    """Which message to show when the learned gate rejects a photo (most likely cause first)."""
+    if m["min_side"] < 500:
+        return "low_resolution"
+    if m["brightness"] < 70 or m["dark_frac"] > 0.6:
+        return "too_dark"
+    if m["bright_frac"] > 0.5 and m["contrast"] < 40:
+        return "washed_out_block"
+    return "blurry"
+
+
 def assess(rgb: np.ndarray, is_digital: bool) -> QualityReport:
     rep = QualityReport(passed=True, is_digital=is_digital)
     h, w = rgb.shape[:2]
@@ -140,16 +171,26 @@ def assess(rgb: np.ndarray, is_digital: bool) -> QualityReport:
         "glare_frac": round(glare_fraction(gray), 4),
         "crop_ink_frac": round(crop_ink_fraction(gray), 4),
     }
+    m.update(learned_features(rgb, m, gray))
     rep.metrics = m
     t = THRESHOLDS
-    if min(h, w) < t["min_side_px"]:
-        rep.add("low_resolution")
-    if is_digital:  # born-digital PDF: camera checks do not apply
+    from .learned import gate_probability  # trained on real receipts (eval/train_quality.py); None if no model
+    p = None if is_digital else gate_probability(m)
+    if p is not None:
+        m["unusable_prob"] = round(p["prob"], 3)
+        if p["prob"] >= p["threshold"]:
+            rep.add(_reason(m))
+    else:  # fallback: hand-set thresholds (round 1)
+        if min(h, w) < t["min_side_px"]:
+            rep.add("low_resolution")
+        if is_digital:  # born-digital PDF: camera checks do not apply
+            return rep
+        if m["brightness"] < t["dark_mean"]:
+            rep.add("too_dark")
+        elif m["blur_lapvar"] < t["blur_lapvar"]:
+            rep.add("blurry")
+    if is_digital:
         return rep
-    if m["brightness"] < t["dark_mean"]:
-        rep.add("too_dark")
-    elif m["blur_lapvar"] < t["blur_lapvar"]:
-        rep.add("blurry")
     if m["brightness"] > t["bright_mean"] and m["contrast"] < 25:
         rep.add("washed_out")
     if m["noise_sigma"] > t["noise_sigma"]:

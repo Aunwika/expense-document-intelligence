@@ -54,19 +54,36 @@ const ICON: Record<string, JSX.Element> = {
   PASS: <CheckCircle2 size={18} color="#2F7A4C" />, FAIL: <XCircle size={18} color="#B4483D" />,
   REVIEW: <AlertCircle size={18} color="#A86420" />, NOT_APPLICABLE: <MinusCircle size={18} color="#899691" />,
 };
+function RuleRow({ v }: { v: ReceiptDetail["validations"][number] }) {
+  return (
+    <div className="rule">
+      <span className="icon">{ICON[v.status]}</span>
+      <div style={{ flex: 1 }}>
+        <div className="row" style={{ gap: 8 }}><b style={{ fontWeight: 600 }}>{v.name}</b><ResultBadge status={v.status} /></div>
+        <div className="small">{v.message}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Two questions, two rule groups: E* = can the employee be paid back? R* = can the company claim input VAT? */
 export function Validations({ r }: { r: ReceiptDetail }) {
+  const exp = r.validations.filter((v) => v.code.startsWith("E") || v.code.startsWith("S"));
+  const tax = r.validations.filter((v) => v.code.startsWith("R"));
   return (
     <div>
       {r.validations.length === 0 && <div className="muted">ยังไม่มีผลตรวจ</div>}
-      {r.validations.map((v) => (
-        <div className="rule" key={v.code}>
-          <span className="icon">{ICON[v.status]}</span>
-          <div style={{ flex: 1 }}>
-            <div className="row" style={{ gap: 8 }}><b style={{ fontWeight: 600 }}>{v.name}</b><ResultBadge status={v.status} /></div>
-            <div className="small">{v.message}</div>
-          </div>
-        </div>
-      ))}
+      {exp.length > 0 && <>
+        <div className="row" style={{ gap: 8, margin: "4px 0 6px" }}><b>เบิกค่าใช้จ่ายได้ไหม</b><ResultBadge status={r.ai_status} />
+          {r.fine_category_label && <span className="badge b-proc">{r.fine_category_label}</span>}</div>
+        {exp.map((v) => <RuleRow key={v.code} v={v} />)}
+      </>}
+      {tax.length > 0 && <details style={{ marginTop: 12 }}>
+        <summary className="row" style={{ gap: 8, cursor: "pointer" }}><b>ขอคืนภาษีซื้อ (VAT) ได้ไหม</b>
+          <span className={`badge ${r.vat_claimable ? "b-pass" : "b-pending"}`}>{r.vat_claimable ? "ได้ — ใบกำกับภาษีเต็มรูปในนามบริษัท" : "ไม่ได้"}</span></summary>
+        <div className="small muted" style={{ margin: "6px 0" }}>ตรวจตาม ม.86/4 ไม่มีผลต่อการเบิก — ใช้บอกฝ่ายบัญชีว่าบันทึกภาษีซื้อได้หรือไม่</div>
+        {tax.map((v) => <RuleRow key={v.code} v={v} />)}
+      </details>}
     </div>
   );
 }

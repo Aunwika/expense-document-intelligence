@@ -245,6 +245,7 @@ CATEGORY_LABELS = {
     "mobility": "ค่าเดินทาง (Mobility)",
     "client_entertainment": "ค่ารับรองลูกค้า (Client Entertainment)",
     "accommodation": "ค่าที่พักต่างจังหวัด (Accommodation)",
+    "office_comm": "ค่าสื่อสาร/สำนักงาน/ส่งพัสดุ",
     "not_reimbursable": "ไม่อยู่ในหมวดที่เบิกได้",
     "unknown": "ไม่แน่ใจ",
 }

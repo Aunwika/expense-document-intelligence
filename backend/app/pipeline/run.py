@@ -15,6 +15,7 @@ from . import quality as q
 from .categorize import keyword_category
 from .duplicates import Fingerprint, compute_phash, find_duplicate
 from .extractors import ExtractionError, Extractor, MockExtractor
+from .expense import run_expense_rules, vat_claimable
 from .rules import Company, RuleResult, overall_status, run_rules
 from .schema import KEY_FIELDS, ExtractorOutput
 from .thai import digits_only, parse_printed_date
@@ -35,6 +36,8 @@ class PipelineResult:
     rules: list[RuleResult] = field(default_factory=list)
     duplicate: dict[str, Any] = field(default_factory=dict)
     keyword_category: Optional[str] = None
+    fine_category: Optional[dict[str, Any]] = None   # learned 15-class expense category
+    vat_claimable: bool = False                       # full tax invoice in our name → input VAT claim
     error: Optional[str] = None
     timings_ms: dict[str, float] = field(default_factory=dict)
 
@@ -52,17 +55,26 @@ def extraction_values(out: ExtractorOutput) -> tuple[dict[str, Any], dict[str, s
     return values, ex.field_states(), ex.confidences()
 
 
+def decision(results: list[RuleResult]) -> str:
+    """The verdict shown to people = reimbursement rules (E*) + security (S1). Tax rules (R*) only decide VAT."""
+    return overall_status([r for r in results if r.code.startswith(("E", "S"))])
+
+
 def evaluate(values: dict[str, Any], states: dict[str, str], conf: dict[str, float], company: Company,
              sha256: str, phash: Optional[str], existing: Iterable[Fingerprint], ai_cat: str, ai_cat_conf: float,
-             receipt_id: Optional[int] = None, raw_text: str = "", suspicious: bool = False
+             receipt_id: Optional[int] = None, raw_text: str = "", suspicious: bool = False, currency: str = "THB"
              ) -> tuple[list[RuleResult], dict[str, Any], Optional[str]]:
-    """Re-runnable part (also used after a human edits fields)."""
+    """Re-runnable part (also used after a human edits fields).
+    Returns reimbursement rules E1–E8 followed by tax-invoice rules R1–R7 (and S1 when relevant)."""
     fp = Fingerprint(receipt_id, sha256, phash, values.get("seller_tax_id"), values.get("invoice_number"),
                      values.get("invoice_date"), values.get("total_amount"))
     dup = find_duplicate(fp, existing)
     kw = keyword_category(values.get("seller_name"), [i.get("description", "") for i in values.get("items") or []],
                           raw_text)
-    results = run_rules(values, states, conf, company, dup, ai_cat, ai_cat_conf, kw)
+    tax = [r for r in run_rules(values, states, conf, company, dup, ai_cat, ai_cat_conf, kw) if r.code != "C1"]
+    r5 = next((r for r in tax if r.code == "R5"), None)
+    exp, _fine = run_expense_rules(values, states, conf, company, r5, ai_cat, raw_text, currency)
+    results = exp + tax
     if suspicious:
         results.append(RuleResult("S1", "S1 ความปลอดภัย (Prompt Injection)", "REVIEW",
                                   "พบข้อความในเอกสารที่พยายามสั่งระบบ — ระบบไม่ทำตาม และส่งให้คนตรวจ", {}))
@@ -89,7 +101,7 @@ def process_document(path: str | Path, company: Company, existing: Iterable[Fing
     timings["quality"] = (time.perf_counter() - t) * 1000
     if not report.passed:  # gate: do not pay for an AI call on an unreadable photo
         timings["total"] = (time.perf_counter() - t_start) * 1000
-        return PipelineResult("quality_failed", "FAIL", report.to_dict(), sha, phash, timings_ms=timings)
+        return PipelineResult("quality_failed", "REVIEW", report.to_dict(), sha, phash, timings_ms=timings)
 
     t = time.perf_counter()
     jpeg = q.prepare_for_ai(rgb, report.metrics.get("skew_deg", 0.0))
@@ -120,8 +132,12 @@ def process_document(path: str | Path, company: Company, existing: Iterable[Fing
     values, states, conf = extraction_values(out)
     t = time.perf_counter()
     rules, dup, kw = evaluate(values, states, conf, company, sha, phash, existing, ex.category,
-                              ex.category_confidence, receipt_id, ex.raw_text, ex.suspicious_instructions)
+                              ex.category_confidence, receipt_id, ex.raw_text, ex.suspicious_instructions,
+                              getattr(ex, "currency", "THB") or "THB")
+    e7 = next((r for r in rules if r.code == "E7"), None)
+    fine = e7.details if e7 and e7.details.get("category") else None
     timings["rules"] = (time.perf_counter() - t) * 1000
     timings["total"] = (time.perf_counter() - t_start) * 1000
-    return PipelineResult("done", overall_status(rules), report.to_dict(), sha, phash, jpeg, out,
-                          values, states, conf, rules, dup, kw, timings_ms=timings)
+    return PipelineResult("done", decision(rules), report.to_dict(), sha, phash, jpeg, out,
+                          values, states, conf, rules, dup, kw, fine_category=fine,
+                          vat_claimable=vat_claimable(rules), timings_ms=timings)

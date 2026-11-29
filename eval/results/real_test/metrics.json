@@ -1,0 +1,42 @@
+{
+ "n_documents": 117,
+ "n_receipts": 13,
+ "decision_accuracy": 0.812,
+ "wrongly_paid_rate": 0.0215,
+ "good_receipt_stopped_rate": 0.4583,
+ "pass_precision": 0.8667,
+ "pass_recall": 0.5417,
+ "gate_precision": 0.9219,
+ "gate_recall": 0.9077,
+ "field_accuracy": {
+  "seller_tax_id": 0.7619,
+  "invoice_number": 0.7347,
+  "invoice_date": 0.5283,
+  "subtotal": 0.5714,
+  "vat_amount": 0.9286,
+  "total_amount": 0.8679
+ },
+ "category_fine_accuracy": 0.9038,
+ "category_group_accuracy": 0.9038,
+ "latency_ms_p50": 112880,
+ "latency_ms_p95": 289632,
+ "vat_claimable_rate": 0.0,
+ "cost_per_document_thb": 0,
+ "decision_accuracy_by_condition": {
+  "orig": 0.692,
+  "rotate": 0.538,
+  "jpeg": 0.846,
+  "dim": 0.692,
+  "dark": 1.0,
+  "motion": 0.923,
+  "defocus": 1.0,
+  "tiny": 1.0,
+  "blown": 0.615
+ },
+ "rules_stopping_good_receipts": {
+  "E5": 4,
+  "E2": 4,
+  "E7": 3,
+  "E1": 1
+ }
+}

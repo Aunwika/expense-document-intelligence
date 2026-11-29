@@ -19,7 +19,8 @@ from .pipeline import quality as q
 from .pipeline.duplicates import Fingerprint, dedup_key
 from .pipeline.extractors import build_extractor
 from .pipeline.rules import Company, overall_status
-from .pipeline.run import PipelineResult, evaluate, process_document
+from .pipeline.learned import COARSE, FINE_TH
+from .pipeline.run import PipelineResult, decision, evaluate, process_document
 from .pipeline.schema import KEY_FIELDS
 
 STATUS_TH = {
@@ -138,16 +139,25 @@ def save_result(db: Session, r: Receipt, res: PipelineResult) -> None:
             res.timings_ms.get("total"), out.input_tokens, out.output_tokens, out.cost_usd)
         ex = out.extraction
         vals = res.values
-        r.category = ex.category if ex.category in ("mobility", "client_entertainment", "accommodation",
-                                                     "not_reimbursable") else None
-        r.category_confidence, r.category_reason, r.category_source = ex.category_confidence, ex.category_reason, "ai"
+        fine = res.fine_category
+        if fine:  # learned 15-class model (trained on our data) decides the group; the AI's guess is kept for reference
+            r.category = COARSE[fine["category"]]
+            r.category_confidence = float(fine["confidence"])
+            r.category_reason = f"{FINE_TH[fine['category']]} (โมเดลจัดหมวด) · AI: {ex.category}"
+        else:
+            r.category = ex.category if ex.category in ("mobility", "client_entertainment", "accommodation",
+                                                         "not_reimbursable") else None
+            r.category_confidence, r.category_reason = ex.category_confidence, ex.category_reason
+        r.category_source = "ai"
         ed = r.extracted or ExtractedData(receipt_id=r.id)
         for k in KEY_FIELDS:
             setattr(ed, k, vals.get(k))
         ed.items = vals.get("items", [])
         ed.field_status, ed.confidence = res.states, res.confidence
         ed.ai_values = {k: vals.get(k) for k in KEY_FIELDS} | {"items": vals.get("items", []),
-                                                               "suspicious_instructions": ex.suspicious_instructions}
+                                                               "suspicious_instructions": ex.suspicious_instructions,
+                                                               "currency": getattr(ex, "currency", "THB"),
+                                                               "fine_category": fine, "vat_claimable": res.vat_claimable}
         ed.edited_fields, ed.raw_text = {}, ex.raw_text
         if r.extracted is None:
             db.add(ed)
@@ -168,7 +178,7 @@ def write_validations(db: Session, r: Receipt, rules, dup: dict) -> None:
     r.duplicate_of_id = dup.get("match_receipt_id") if dup and dup.get("level") not in (None, "none") else None
     ed = r.extracted
     r.dedup_key = dedup_key(ed.seller_tax_id, ed.invoice_number, ed.invoice_date, ed.total_amount) if ed else None
-    r.ai_status = overall_status(rules) if rules else "REVIEW"
+    r.ai_status = decision(rules) if rules else "REVIEW"
 
 
 def process_upload(db: Session, user: User, filename: str, data: bytes) -> tuple[Optional[Receipt], PipelineResult]:
@@ -245,12 +255,14 @@ def revalidate(db: Session, r: Receipt) -> None:
     cat_conf = 1.0 if r.category_source in ("employee", "accountant") else (r.category_confidence or 0.0)
     rules, dup, _ = evaluate(values, ed.field_status or {}, ed.confidence or {}, company_rules(db), img.sha256,
                              img.phash, fingerprints(db, exclude_id=r.id), cat, cat_conf, r.id,
-                             ed.raw_text or "", bool((ed.ai_values or {}).get("suspicious_instructions")))
+                             ed.raw_text or "", bool((ed.ai_values or {}).get("suspicious_instructions")),
+                             (ed.ai_values or {}).get("currency") or "THB")
     write_validations(db, r, rules, dup)
 
 
 def submit_blockers(r: Receipt) -> list[str]:
-    reasons = [f"{v.rule_name}: {v.message}" for v in r.validations if v.status == "FAIL"]
+    # only the reimbursement rules block a claim; tax-invoice rules (R*) just say whether VAT can be claimed
+    reasons = [f"{v.rule_name}: {v.message}" for v in r.validations if v.status == "FAIL" and v.rule_code[:1] in ("E", "S")]
     if not r.category:
         reasons.append("กรุณาเลือกหมวดค่าใช้จ่าย")
     if r.category == "client_entertainment" and not (r.client_name and r.client_company):

@@ -10,3 +10,17 @@ frontend/dist/
 eval/results/raw/
 eval/results/_smoke*/
 .claude/settings.local.json
+
+# external datasets: keep local only (real documents; see dataset/external/README.md)
+dataset/external/*/
+OCR - receipt thai.v2i.coco/
+dataset/sales/Dataset.zip
+dataset/diffusion/sd15/
+dataset/diffusion/out/
+ตัวอย่างใบเสร็จ/
+dataset/real/private/
+dataset/real/augmented_private/
+รอบที่ 1/
+eval/results/category/report_private.md
+eval/results/real_test/private/
+storage_uitest/

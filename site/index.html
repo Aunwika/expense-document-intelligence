@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Document Intelligence</title>
+<meta name="description" content="ระบบตรวจใบเสร็จเบิกค่าใช้จ่ายพนักงานขาย — AI อ่าน กฎตัดสิน คนอนุมัติ (ฟรี รันบนเครื่อง)">
+<style>
+:root{--teal:#5DAFA3;--teal-d:#3E8C80;--sage:#A8C5A0;--bg:#F6FAF8;--card:#fff;--line:#DCE8E3;--text:#1F2D2B;--muted:#5F6E6A;
+--pass:#2F7A4C;--pass-bg:#E3F4EA;--fail:#B4483D;--fail-bg:#FBE8E5;--rev:#A86420;--rev-bg:#FDF1DE}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Sukhumvit Set","IBM Plex Sans Thai","Thonburi","Noto Sans Thai",system-ui,sans-serif}
+a{color:var(--teal-d)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#E8F4F1,#F3F8EE);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:18px;align-items:center;padding:14px 0;flex-wrap:wrap}
+nav b{flex:1;font-size:1.05rem}nav a{text-decoration:none;color:var(--muted);font-size:.95rem}
+.hero{padding:42px 0 50px}.hero h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.25;margin:0 0 12px}
+.hero p{max-width:720px;color:var(--muted);font-size:1.08rem}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;margin:4px 6px 0 0}
+section{padding:46px 0;border-bottom:1px solid var(--line)}h2{font-size:1.5rem;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:1.08rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.step b{display:block;color:var(--teal-d)}.step small{color:var(--muted)}
+.kpi{font-size:2rem;font-weight:700;color:var(--teal-d);line-height:1.1}.kpi-l{color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right}
+.bar{height:10px;border-radius:6px;background:#E6EFEC;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:600}
+.PASS{background:var(--pass-bg);color:var(--pass)}.FAIL{background:var(--fail-bg);color:var(--fail)}.REVIEW{background:var(--rev-bg);color:var(--rev)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gal img{width:100%;height:220px;object-fit:cover;display:block;background:#eee}
+.gal figcaption{padding:8px 10px;font-size:.82rem}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-size:.88rem}
+.filters button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.note{background:#FFFBEA;border:1px solid #F2E2A8;border-radius:10px;padding:10px 14px;font-size:.92rem}
+footer{padding:30px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:600px){.hero{padding:28px 0 34px}section{padding:34px 0}.gal img{height:180px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav><b>Expense Document Intelligence</b><a href="#how">ทำงานอย่างไร</a><a href="#data">ชุดข้อมูล</a><a href="#learn">การเรียนรู้</a><a href="#results">ผลประเมิน</a><a href="#gallery">ตัวอย่าง</a></nav>
+  <div class="hero">
+    <h1>ตรวจใบเสร็จเบิกค่าใช้จ่ายของทีมขาย<br>AI อ่าน · กฎตัดสิน · คนอนุมัติ</h1>
+    <p>พนักงานถ่ายรูปใบเสร็จจากมือถือ ระบบตรวจคุณภาพภาพ ให้ AI บนเครื่องอ่านข้อมูล แล้วใช้กฎที่เป็นโค้ดตอบ 2 คำถาม:
+      <b>เบิกได้ไหม</b> และ <b>บริษัทขอคืนภาษีซื้อ (VAT) ได้ไหม</b> — ฝ่ายบัญชีเป็นคนอนุมัติขั้นสุดท้ายเสมอ</p>
+    <span class="pill">ฟรี 0 บาท — AI รันบนเครื่อง (Ollama)</span><span class="pill">ไม่ส่งรูปออกนอกเครื่อง</span><span class="pill">ทดสอบบนใบเสร็จจริงที่ไม่เคยใช้ฝึก</span>
+  </div>
+</div></header>
+
+<section id="how"><div class="wrap">
+  <h2>ทำงานอย่างไร</h2><p class="sub">ทุกขั้นตรวจสอบย้อนหลังได้ (audit log) และ AI ไม่มีสิทธิ์อนุมัติเอง</p>
+  <div class="flow">
+    <div class="step"><b>1. อัปโหลด</b><small>รูปถ่าย/PDF จากมือถือ</small></div>
+    <div class="step"><b>2. ตรวจคุณภาพภาพ</b><small>โมเดลที่ฝึกจากใบเสร็จจริง — มืด/เบลอ/เล็กเกิน ให้ถ่ายใหม่ทันที</small></div>
+    <div class="step"><b>3. AI อ่านข้อมูล</b><small>Vision LLM บนเครื่อง → JSON ตาม schema แยก "ไม่มี" กับ "อ่านไม่ออก"</small></div>
+    <div class="step"><b>4. จัดหมวด</b><small>โมเดลจัดหมวด 15 หมวดที่ฝึกเอง</small></div>
+    <div class="step"><b>5. กฎตัดสิน</b><small>E1–E8 เบิกได้ไหม · R1–R7 ขอคืน VAT ได้ไหม</small></div>
+    <div class="step"><b>6. คนอนุมัติ</b><small>ฝ่ายบัญชีอนุมัติ/ตีกลับ พร้อมเหตุผล</small></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>เบิกได้ไหม (E1–E8)</h3>เป็นหลักฐานการจ่ายเงินจริง (ไม่ใช่บิลรอชำระ) · มีชื่อและเลขผู้เสียภาษีผู้ขาย · มีเลขที่และวันที่ · ยอดเป็นเงินบาท · ตัวเลขสอดคล้อง (รู้จักค่าบริการ 10%) · ไม่ได้ออกในนามบริษัทอื่น · เป็นค่าใช้จ่ายทำงาน · ไม่ซ้ำ</div>
+    <div class="card"><h3>ขอคืนภาษีซื้อได้ไหม (R1–R7)</h3>ต้องเป็นใบกำกับภาษีเต็มรูปตาม ม.86/4 ในนามบริษัท (ชื่อ + เลขผู้เสียภาษี 13 หลักตรง) และ VAT ถูกต้อง — ใบเสร็จทั่วไปเบิกได้ แต่ขอคืน VAT ไม่ได้</div>
+  </div>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <h2>ชุดข้อมูล</h2><p class="sub">เริ่มจากใบเสร็จจริง แล้ว "gen เพิ่ม" โดยเปลี่ยนสภาพการถ่ายภาพ — ภาพจึงยังสมจริง</p>
+  <div class="grid g3" id="datacards"></div>
+  <p class="note" style="margin-top:16px">ภาพที่มีข้อมูลบุคคลหรือแบรนด์จริงใช้ทดสอบในเครื่องเท่านั้น หน้านี้แสดงเฉพาะใบเสร็จที่สร้างด้วย AI ใช้ชื่อร้านสมมติ (มีป้าย SYNTHETIC) และตัวเลขสรุปผล</p>
+</div></section>
+
+<section id="learn"><div class="wrap">
+  <h2>สิ่งที่ระบบเรียนรู้จากข้อมูล</h2><p class="sub">ฝึกบนเครื่อง ฟรี · แบ่งข้อมูลตามใบเสร็จต้นฉบับ (ภาพทุกแบบของใบเดียวกันอยู่ชุดเดียวกัน) ไม่รั่วไปชุดทดสอบ</p>
+  <div class="grid g2" id="learncards"></div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>ผลประเมินบนใบเสร็จจริง</h2><p class="sub" id="realsub">ชุดทดสอบ — ไม่เคยใช้ฝึกหรือปรับค่า</p>
+  <div class="grid g3" id="kpis"></div>
+  <div class="card" style="margin-top:16px"><h3>ความแม่นยำการอ่านรายฟิลด์</h3><div id="fields"></div></div>
+  <div class="card" style="margin-top:16px"><h3>ผลการตัดสินตามสภาพภาพ</h3><div id="conds"></div></div>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+  <h2>ตัวอย่างใบเสร็จและสิ่งที่ควรได้</h2><p class="sub">กดตัวกรองเพื่อดูสภาพภาพต่าง ๆ</p>
+  <div class="filters" id="filters"></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<footer><div class="wrap">Expense Document Intelligence · โครงงานวิชา Document Intelligence · โค้ดทั้งหมดบน GitHub · ไม่มีค่าใช้จ่าย (ไม่มีบริการเสียเงิน)</div></footer>
+
+<script src="data.js"></script>
+<script>
+const S = window.SITE || {};
+const pct = v => v == null ? "—" : (v * 100).toFixed(v < 0.1 && v > 0 ? 1 : 0) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL = {PASS:"เบิกได้", FAIL:"ไม่ผ่าน", REVIEW:"ต้องตรวจ/ถ่ายใหม่"};
+const COND = {orig:"ต้นฉบับ", rotate:"เอียง/มุมเฉียง", jpeg:"บีบอัด", dim:"แสงน้อย", dark:"มืดมาก", motion:"มือสั่น", defocus:"หลุดโฟกัส", tiny:"เล็กมาก", blown:"สว่างจ้า"};
+
+document.getElementById("datacards").innerHTML = [
+  ["41", "ใบเสร็จต้นฉบับ", "ภาพจริงจากเว็บ 15 · ฟอร์มตัวอย่าง 4 · ภาพ AI 22 (แบรนด์สมมติ 15) — ทำเฉลยด้วยมือทุกช่อง"],
+  ["533", "ภาพหลังเพิ่มข้อมูล", "ใบละ 13 สภาพ: เอียง บีบอัด noise มืด สว่าง เงา เล็ก + 5 สภาพที่อ่านไม่ได้"],
+  ["19 / 9 / 13", "train / dev / test", "แบ่งตามใบต้นฉบับ — ใบในชุด test ไม่เคยถูกใช้ฝึกเลย"],
+].map(([k, l, d]) => `<div class="card"><div class="kpi">${k}</div><div class="kpi-l">${l}</div><div style="margin-top:6px">${d}</div></div>`).join("");
+
+const q = S.quality, c = S.category;
+document.getElementById("learncards").innerHTML =
+  (q ? `<div class="card"><h3>ตัวตรวจคุณภาพภาพ (logistic regression)</h3>
+      <table><tr><th></th><th class="n">ตีกลับภาพดีผิด</th><th class="n">จับภาพเสีย</th></tr>
+      <tr><td>กฎตายตัวรอบแรก</td><td class="n">${pct(q.test.round1_rules.false_block_rate)}</td><td class="n">${pct(q.test.round1_rules.recall)}</td></tr>
+      <tr><td><b>โมเดลที่ฝึกแล้ว</b></td><td class="n"><b>${pct(q.test.learned.false_block_rate)}</b></td><td class="n"><b>${pct(q.test.learned.recall)}</b></td></tr></table>
+      <div class="kpi-l" style="margin-top:6px">วัดความคมเฉพาะบริเวณตัวหนังสือ ไม่ถูกพื้นโต๊ะหลอก · ${q.test.n} ภาพทดสอบ</div></div>` : "") +
+  (c ? `<div class="card"><h3>ตัวจัดหมวดค่าใช้จ่าย 15 หมวด</h3>
+      <table><tr><th></th><th class="n">ถูกต้อง (5 กลุ่ม)</th></tr>
+      <tr><td>คำสำคัญรอบแรก</td><td class="n">${pct(c.keyword_group_accuracy)}</td></tr>
+      <tr><td><b>โมเดลที่ฝึกแล้ว</b></td><td class="n"><b>${pct(c.learned_group_accuracy)}</b></td></tr></table>
+      <div class="kpi-l" style="margin-top:6px">ฝึกจากข้อความที่ gen ขึ้น ${pct(c.learned_fine_accuracy)} ถูกระดับ 15 หมวด · ทดสอบบนชื่อร้านจากใบเสร็จจริง ${c.n} ใบ</div></div>` : "");
+
+const r = S.real;
+if (r) {
+  document.getElementById("realsub").textContent = `${r.n_documents} ภาพจากใบเสร็จจริง ${r.n_receipts} ใบที่ไม่เคยใช้ฝึก · AI บนเครื่อง · ค่าใช้จ่าย 0 บาท`;
+  document.getElementById("kpis").innerHTML = [
+    [pct(r.decision_accuracy), "ตัดสินตรงกับเฉลย (ผ่าน/ตรวจ/ไม่ผ่าน)"],
+    [pct(r.wrongly_paid_rate), "ใบที่ไม่ควรเบิก แต่ระบบให้ผ่าน"],
+    [pct(r.good_receipt_stopped_rate), "ใบที่เบิกได้ แต่ระบบหยุดไว้"],
+    [`${r.gate_recall == null ? "—" : pct(r.gate_recall)}`, "จับภาพที่อ่านไม่ได้ (ให้ถ่ายใหม่)"],
+    [pct(r.category_group_accuracy), "จัดกลุ่มค่าใช้จ่ายถูก"],
+    [r.latency_ms_p50 ? Math.round(r.latency_ms_p50 / 1000) + " วิ" : "—", "เวลาต่อใบ (P50) · 0 บาท"],
+  ].map(([k, l]) => `<div class="card"><div class="kpi">${k}</div><div class="kpi-l">${l}</div></div>`).join("");
+  const FL = {seller_tax_id:"เลขผู้เสียภาษีผู้ขาย", invoice_number:"เลขที่ใบเสร็จ", invoice_date:"วันที่", subtotal:"ยอดก่อนภาษี", vat_amount:"VAT", total_amount:"ยอดรวม"};
+  document.getElementById("fields").innerHTML = Object.entries(r.field_accuracy || {}).filter(([, v]) => v != null)
+    .map(([k, v]) => `<div style="display:grid;grid-template-columns:160px 1fr 50px;gap:10px;align-items:center;margin:6px 0"><span>${FL[k] || k}</span><div class="bar"><i style="width:${v * 100}%"></i></div><span class="n">${pct(v)}</span></div>`).join("");
+  document.getElementById("conds").innerHTML = Object.entries(r.decision_accuracy_by_condition || {})
+    .map(([k, v]) => `<div style="display:grid;grid-template-columns:160px 1fr 50px;gap:10px;align-items:center;margin:6px 0"><span>${COND[k] || k}</span><div class="bar"><i style="width:${v * 100}%"></i></div><span class="n">${pct(v)}</span></div>`).join("");
+} else {
+  document.getElementById("kpis").innerHTML = `<div class="card">กำลังประเมิน — ผลจะแสดงเมื่อรัน eval/run_real_eval.py เสร็จ</div>`;
+}
+
+const G = S.gallery || [];
+const kinds = ["ทั้งหมด", "orig", "rotate", "dark", "motion"];
+let cur = "orig";
+function draw() {
+  document.getElementById("filters").innerHTML = kinds.map(k => `<button class="${k === cur ? "on" : ""}" data-k="${k}">${k === "ทั้งหมด" ? k : COND[k]}</button>`).join("");
+  document.querySelectorAll("#filters button").forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+  document.getElementById("gal").innerHTML = G.filter(g => cur === "ทั้งหมด" || g.variant === cur).map(g => `
+    <figure><img loading="lazy" src="${g.img}" alt="${esc(g.seller)}"><figcaption>
+      <b>${esc(g.seller)}</b><br>${g.total != null ? Number(g.total).toLocaleString("th-TH", {minimumFractionDigits: 2}) + " บาท · " : ""}${COND[g.variant]}<br>
+      <span class="badge ${g.expected}">${LABEL[g.expected]}</span> <span style="color:#5F6E6A">${esc(g.reason || "")}</span>
+    </figcaption></figure>`).join("");
+}
+draw();
+</script>
+</body>
+</html>

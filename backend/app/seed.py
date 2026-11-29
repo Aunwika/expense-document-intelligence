@@ -26,6 +26,7 @@ CATEGORIES = [
     ("mobility", "ค่าเดินทาง", "Mobility", True, False),
     ("client_entertainment", "ค่ารับรองลูกค้า", "Client Entertainment", True, True),
     ("accommodation", "ค่าที่พักต่างจังหวัด", "Accommodation", True, False),
+    ("office_comm", "ค่าสื่อสาร อุปกรณ์สำนักงาน และส่งพัสดุ", "Office, phone & courier", True, False),
     ("not_reimbursable", "ไม่อยู่ในหมวดที่เบิกได้", "Not reimbursable", False, False),
 ]
 

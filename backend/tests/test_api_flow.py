@@ -72,7 +72,8 @@ def test_duplicate_and_fail_block_submit(client):
     r5 = next(v for v in dup["validations"] if v["code"] == "R5")
     assert r5["status"] == "FAIL"
     s = client.post(f"/api/receipts/{dup['id']}/submit", headers=emp)
-    assert s.status_code == 422 and any("R5" in x for x in s.json()["detail"]["reasons"])
+    # the reimbursement rule E8 mirrors R5 and is what blocks the claim
+    assert s.status_code == 422 and any("E8" in x for x in s.json()["detail"]["reasons"])
 
 
 def test_quality_gate_rejects_blurry(client):
@@ -84,14 +85,14 @@ def test_quality_gate_rejects_blurry(client):
 
 
 def test_human_edit_is_audited_and_revalidated(client):
-    emp, acc = login(client, "somying"), login(client, "account")
-    rec = upload(client, emp, sample("tax_missing_digit_clean")).json()["receipt"]
-    assert next(v for v in rec["validations"] if v["code"] == "R3")["status"] == "FAIL"
-    fixed = client.patch(f"/api/receipts/{rec['id']}", headers=emp,
-                         json={"fields": {"buyer_tax_id": "0105560000018"}}).json()
-    assert next(v for v in fixed["validations"] if v["code"] == "R3")["status"] == "PASS"
-    assert fixed["fields"]["buyer_tax_id"]["edited_by"] == "employee"
-    assert fixed["fields"]["buyer_tax_id"]["ai_value"] != "0105560000018"   # AI's original kept for the accountant
+    emp = login(client, "somying")
+    # B33 (fictional NetLink receipt): printed 1,248.00 + 87.36 but total 1,330.00 → E5 FAIL
+    rec = upload(client, emp, sample("B33_orig")).json()["receipt"]
+    assert next(v for v in rec["validations"] if v["code"] == "E5")["status"] == "FAIL"
+    fixed = client.patch(f"/api/receipts/{rec['id']}", headers=emp, json={"fields": {"total_amount": 1335.36}}).json()
+    assert next(v for v in fixed["validations"] if v["code"] == "E5")["status"] == "PASS"
+    assert fixed["fields"]["total_amount"]["edited_by"] == "employee"
+    assert fixed["fields"]["total_amount"]["ai_value"] == 1330.0   # AI's original kept for the accountant
 
 
 def test_upload_validation(client):

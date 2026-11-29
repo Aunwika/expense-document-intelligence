@@ -36,5 +36,16 @@ def login(client, username, password="demo1234"):
 DATASET = ROOT / "dataset"
 
 
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+# public, fictional receipts (dataset/real/public_images) + one digital PDF fixture
+ALIASES = {"D001_valid": "B39_orig", "D002_valid": "B40_orig", "D034_valid_blurry": "B39_motion",
+           "D041_valid_dark": "B39_dark", "D004_valid_clean_photo": "B35_orig", "D019_valid_digital_pdf": "EP_001"}
+
+
 def sample(name_part: str) -> Path:
-    return next(p for p in sorted((DATASET / "images").iterdir()) if name_part in p.name)
+    key = ALIASES.get(name_part, name_part)
+    for folder in (DATASET / "real" / "public_images", FIXTURES):
+        for p in sorted(folder.iterdir()):
+            if p.stem == key or p.stem.startswith(key):
+                return p
+    raise FileNotFoundError(name_part)

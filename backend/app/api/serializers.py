@@ -4,11 +4,13 @@ from __future__ import annotations
 from typing import Any
 
 from ..core.db import Receipt, User
+from ..pipeline.learned import FINE_TH
 from ..pipeline.rules import CATEGORY_LABELS
 from ..pipeline.schema import KEY_FIELDS
 from ..services import STATUS_TH
 
-RULE_ORDER = {c: i for i, c in enumerate(["R1", "R2", "R3", "R4", "R5", "R6", "R7", "S1", "C1"])}
+RULE_ORDER = {c: i for i, c in enumerate(["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "S1",
+                                         "R1", "R2", "R3", "R4", "R5", "R6", "R7", "C1"])}
 
 
 def iso(dt) -> str | None:
@@ -35,8 +37,11 @@ def receipt_summary(r: Receipt) -> dict[str, Any]:
         "invoice_date": ed.invoice_date if ed else None, "total_amount": ed.total_amount if ed else None,
         "category": r.category, "category_label": CATEGORY_LABELS.get(r.category or "unknown"),
         "is_mock": r.is_mock,
-        "fail_count": sum(1 for v in r.validations if v.status == "FAIL"),
-        "review_count": sum(1 for v in r.validations if v.status == "REVIEW"),
+        "fail_count": sum(1 for v in r.validations if v.status == "FAIL" and v.rule_code[:1] in "ES"),
+        "review_count": sum(1 for v in r.validations if v.status == "REVIEW" and v.rule_code[:1] in "ES"),
+        "vat_claimable": bool((ed.ai_values or {}).get("vat_claimable")) if ed else False,
+        "fine_category": ((ed.ai_values or {}).get("fine_category") or {}).get("category") if ed else None,
+        "fine_category_label": FINE_TH.get(((ed.ai_values or {}).get("fine_category") or {}).get("category") or "", None) if ed else None,
     }
 
 

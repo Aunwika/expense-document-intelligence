@@ -10,6 +10,7 @@ DocumentType = Literal[
     "tax_invoice_receipt",       # ใบกำกับภาษี/ใบเสร็จรับเงิน
     "tax_invoice_abbreviated",   # ใบกำกับภาษีอย่างย่อ
     "general_receipt",           # ใบเสร็จรับเงินทั่วไป (ไม่ใช่ใบกำกับภาษี)
+    "bill",                      # ใบแจ้งรายการ/ใบตรวจสอบก่อนชำระเงิน (ยังไม่ใช่หลักฐานการรับเงิน)
     "other",                     # เอกสารอื่น
     "unknown",                   # ระบุไม่ได้
 ]
@@ -58,6 +59,7 @@ class Extraction(BaseModel):
     subtotal: Optional[float] = Field(None, description="ยอดก่อน VAT")
     vat_amount: Optional[float] = None
     total_amount: Optional[float] = Field(None, description="ยอดเงินรวมสุทธิ (Net Total)")
+    currency: str = Field("THB", description="สกุลเงินที่พิมพ์ เช่น THB, USD, PHP (ถ้าไม่ระบุและเป็นร้านในไทยให้ THB)")
     fields: list[FieldInfo] = Field(default_factory=list)
     category: CategoryCode = "unknown"
     category_confidence: float = 0.0
