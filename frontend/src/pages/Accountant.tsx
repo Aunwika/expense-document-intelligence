@@ -250,7 +250,7 @@ export function SettingsPage() {
   const [cats, setCats] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[] | null>(null);
   useEffect(() => {
-    api("/api/company").then((c) => setCo(c ?? { name: "", tax_id: "", address: "", province: "" }));
+    api("/api/company").then((c) => setCo(c ?? { name: "", name_en: "", tax_id: "", address: "", province: "" }));
     api("/api/categories").then(setCats); api("/api/audit-logs?limit=50").then(setLogs).catch(() => setLogs([]));
   }, []);
   const saveCo = async () => {
@@ -266,10 +266,12 @@ export function SettingsPage() {
       <h1>ตั้งค่า (Master Data)</h1>
       <div className="two-col">
         <div className="card stack">
-          <h2>ข้อมูลบริษัท (ใช้ตรวจ R2 / R3)</h2>
+          <h2>ข้อมูลบริษัท (ใช้ตรวจ E6 / R2 / R3)</h2>
           {!co ? <Loading /> : <>
             <div className="field"><label htmlFor="cn">ชื่อบริษัท</label><input id="cn" className="input" value={co.name} onChange={(e) => setCo({ ...co, name: e.target.value })} />
               <span className="help">ถ้าเว้นว่าง ระบบจะข้ามการตรวจชื่อ (R2 = ไม่เกี่ยวข้อง)</span></div>
+            <div className="field"><label htmlFor="cne">ชื่อบริษัทภาษาอังกฤษ</label><input id="cne" className="input" value={co.name_en ?? ""} onChange={(e) => setCo({ ...co, name_en: e.target.value })} />
+              <span className="help">ใช้ตรวจใบเสร็จที่ออกในนามบริษัทเป็นภาษาอังกฤษ (E6 / R2)</span></div>
             <div className="field"><label htmlFor="ct">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input id="ct" className="input num" inputMode="numeric" value={co.tax_id} onChange={(e) => setCo({ ...co, tax_id: e.target.value })} /></div>
             <div className="field"><label htmlFor="ca">ที่อยู่</label><textarea id="ca" rows={2} className="input" value={co.address} onChange={(e) => setCo({ ...co, address: e.target.value })} /></div>
             <div className="field"><label htmlFor="cp">จังหวัดที่ตั้ง (ใช้ตรวจค่าที่พักต่างจังหวัด)</label><input id="cp" className="input" value={co.province} onChange={(e) => setCo({ ...co, province: e.target.value })} /></div>

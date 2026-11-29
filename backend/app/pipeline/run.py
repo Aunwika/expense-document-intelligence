@@ -9,13 +9,15 @@ import hashlib
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from datetime import date
 from typing import Any, Iterable, Optional
 
 from . import quality as q
 from .categorize import keyword_category
 from .duplicates import Fingerprint, compute_phash, find_duplicate
 from .extractors import ExtractionError, Extractor, MockExtractor
-from .expense import run_expense_rules, vat_claimable
+from . import expense
+from .expense import ClaimContext, run_expense_rules, vat_claimable
 from .rules import Company, RuleResult, overall_status, run_rules
 from .schema import KEY_FIELDS, ExtractorOutput
 from .thai import digits_only, parse_printed_date
@@ -48,6 +50,9 @@ def extraction_values(out: ExtractorOutput) -> tuple[dict[str, Any], dict[str, s
     printed = parse_printed_date(ex.invoice_date_text)
     if printed:  # deterministic Buddhist-year conversion overrides the model's own arithmetic
         values["invoice_date"] = printed
+    elif values.get("invoice_date") and str(values["invoice_date"])[:2] in ("24", "25", "26"):
+        y = int(str(values["invoice_date"])[:4])  # the model left a Buddhist year in an ISO date (e.g. 2569-11-25)
+        values["invoice_date"] = f"{y - 543:04d}{str(values['invoice_date'])[4:]}"
     for k in ("seller_tax_id", "buyer_tax_id"):
         if values[k]:
             values[k] = digits_only(values[k]) or None
@@ -62,18 +67,21 @@ def decision(results: list[RuleResult]) -> str:
 
 def evaluate(values: dict[str, Any], states: dict[str, str], conf: dict[str, float], company: Company,
              sha256: str, phash: Optional[str], existing: Iterable[Fingerprint], ai_cat: str, ai_cat_conf: float,
-             receipt_id: Optional[int] = None, raw_text: str = "", suspicious: bool = False, currency: str = "THB"
+             receipt_id: Optional[int] = None, raw_text: str = "", suspicious: bool = False, currency: str = "THB",
+             ctx: Optional[ClaimContext] = None
              ) -> tuple[list[RuleResult], dict[str, Any], Optional[str]]:
-    """Re-runnable part (also used after a human edits fields).
-    Returns reimbursement rules E1–E8 followed by tax-invoice rules R1–R7 (and S1 when relevant)."""
+    """Re-runnable part (also used after a human edits fields or picks a category).
+    Returns reimbursement rules E1–E8 followed by tax-invoice rules R1–R8 (and S1 when relevant)."""
+    ctx = ctx or ClaimContext()
     fp = Fingerprint(receipt_id, sha256, phash, values.get("seller_tax_id"), values.get("invoice_number"),
                      values.get("invoice_date"), values.get("total_amount"))
     dup = find_duplicate(fp, existing)
     kw = keyword_category(values.get("seller_name"), [i.get("description", "") for i in values.get("items") or []],
                           raw_text)
-    tax = [r for r in run_rules(values, states, conf, company, dup, ai_cat, ai_cat_conf, kw) if r.code != "C1"]
+    fine = expense.classify_text(values, raw_text)
+    tax = run_rules(values, states, conf, company, dup, (fine or {}).get("category"), ctx.chosen_category)
     r5 = next((r for r in tax if r.code == "R5"), None)
-    exp, _fine = run_expense_rules(values, states, conf, company, r5, ai_cat, raw_text, currency)
+    exp, _fine = run_expense_rules(values, states, conf, company, r5, ai_cat, raw_text, currency, ctx, fine)
     results = exp + tax
     if suspicious:
         results.append(RuleResult("S1", "S1 ความปลอดภัย (Prompt Injection)", "REVIEW",
@@ -82,7 +90,8 @@ def evaluate(values: dict[str, Any], states: dict[str, str], conf: dict[str, flo
 
 
 def process_document(path: str | Path, company: Company, existing: Iterable[Fingerprint],
-                     extractor: Extractor, receipt_id: Optional[int] = None) -> PipelineResult:
+                     extractor: Extractor, receipt_id: Optional[int] = None,
+                     ctx: Optional[ClaimContext] = None) -> PipelineResult:
     t_start = time.perf_counter()
     timings: dict[str, float] = {}
     raw = Path(path).read_bytes()
@@ -133,7 +142,7 @@ def process_document(path: str | Path, company: Company, existing: Iterable[Fing
     t = time.perf_counter()
     rules, dup, kw = evaluate(values, states, conf, company, sha, phash, existing, ex.category,
                               ex.category_confidence, receipt_id, ex.raw_text, ex.suspicious_instructions,
-                              getattr(ex, "currency", "THB") or "THB")
+                              getattr(ex, "currency", "THB") or "THB", ctx)
     e7 = next((r for r in rules if r.code == "E7"), None)
     fine = e7.details if e7 and e7.details.get("category") else None
     timings["rules"] = (time.perf_counter() - t) * 1000

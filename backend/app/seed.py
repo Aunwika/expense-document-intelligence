@@ -48,15 +48,18 @@ def seed(demo_company: bool = True) -> None:
                 # GL codes intentionally empty: set by the accountant in Settings (never invented)
                 db.add(ExpenseCategory(code=code, name_th=th, name_en=en, gl_code=None, reimbursable=reimb,
                                        requires_client=client))
-        if db.scalar(select(CompanyMaster).limit(1)) is None:
+        demo = ROOT_DIR / "dataset" / "company.json"
+        demo_data = json.loads(demo.read_text(encoding="utf-8")) if demo.exists() else {}
+        existing = db.scalar(select(CompanyMaster).limit(1))
+        if existing is None:
             s = get_settings()
             data = {"name": s.company_name, "tax_id": s.company_tax_id, "address": s.company_address,
-                    "province": s.company_province}
-            demo = ROOT_DIR / "dataset" / "company.json"
-            if demo_company and not s.company_name and demo.exists():
-                d = json.loads(demo.read_text(encoding="utf-8"))  # fictional test company, clearly labelled
-                data = {k: d[k] for k in ("name", "tax_id", "address", "province")}
+                    "province": s.company_province, "name_en": s.company_name_en}
+            if demo_company and not s.company_name and demo_data:  # fictional test company, clearly labelled
+                data = {k: demo_data.get(k, "") for k in ("name", "tax_id", "address", "province", "name_en")}
             db.add(CompanyMaster(**data))
+        elif not existing.name_en and demo_data and existing.name == demo_data.get("name"):
+            existing.name_en = demo_data.get("name_en", "")  # older databases of the demo company
         db.commit()
     finally:
         db.close()

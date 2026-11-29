@@ -5,7 +5,7 @@ import {
   XCircle, ZoomIn, ZoomOut,
 } from "lucide-react";
 import {
-  api, baht, blobUrl, CATEGORIES, DOC_TYPES, download, FIELD_LABELS, patch, post, ReceiptDetail, STATUS_TH, thDate,
+  api, baht, blobUrl, CATEGORIES, DOC_TYPES, download, FIELD_LABELS, patch, PAYMENT_STATUS, post, ReceiptDetail, STATUS_TH, thDate,
 } from "../api";
 import { useAuth } from "../auth";
 import { ConfBadge, ConfirmModal, Loading, ResultBadge, StatusBadge, useToast } from "./ui";
@@ -67,6 +67,10 @@ function RuleRow({ v }: { v: ReceiptDetail["validations"][number] }) {
 }
 
 /** Two questions, two rule groups: E* = can the employee be paid back? R* = can the company claim input VAT? */
+const VAT_BADGE: Record<string, [string, string]> = {
+  PASS: ["b-pass", "ได้ — ใบกำกับภาษีเต็มรูปในนามบริษัท"], REVIEW: ["b-pending", "ต้องตรวจ"], FAIL: ["b-fail", "ไม่ได้"],
+};
+
 export function Validations({ r }: { r: ReceiptDetail }) {
   const exp = r.validations.filter((v) => v.code.startsWith("E") || v.code.startsWith("S"));
   const tax = r.validations.filter((v) => v.code.startsWith("R"));
@@ -78,10 +82,11 @@ export function Validations({ r }: { r: ReceiptDetail }) {
           {r.fine_category_label && <span className="badge b-proc">{r.fine_category_label}</span>}</div>
         {exp.map((v) => <RuleRow key={v.code} v={v} />)}
       </>}
+      {r.vat_reminder && <div className="alert info" style={{ marginTop: 10 }}>{r.vat_reminder}</div>}
       {tax.length > 0 && <details style={{ marginTop: 12 }}>
         <summary className="row" style={{ gap: 8, cursor: "pointer" }}><b>ขอคืนภาษีซื้อ (VAT) ได้ไหม</b>
-          <span className={`badge ${r.vat_claimable ? "b-pass" : "b-pending"}`}>{r.vat_claimable ? "ได้ — ใบกำกับภาษีเต็มรูปในนามบริษัท" : "ไม่ได้"}</span></summary>
-        <div className="small muted" style={{ margin: "6px 0" }}>ตรวจตาม ม.86/4 ไม่มีผลต่อการเบิก — ใช้บอกฝ่ายบัญชีว่าบันทึกภาษีซื้อได้หรือไม่</div>
+          <span className={`badge ${VAT_BADGE[r.vat_status ?? "FAIL"][0]}`}>{VAT_BADGE[r.vat_status ?? "FAIL"][1]}</span></summary>
+        <div className="small muted" style={{ margin: "6px 0" }}>ตรวจตาม ม.86/4 และภาษีซื้อต้องห้าม ม.82/5 — ไม่มีผลต่อการเบิก ใช้บอกฝ่ายบัญชีว่าบันทึกภาษีซื้อได้หรือไม่</div>
         {tax.map((v) => <RuleRow key={v.code} v={v} />)}
       </details>}
     </div>
@@ -101,7 +106,7 @@ function QualityNotes({ r }: { r: ReceiptDetail }) {
 /* ---------------- field editor */
 const MONEY = ["subtotal", "vat_amount", "total_amount"];
 const ORDER = ["document_type", "invoice_number", "invoice_date", "seller_name", "seller_tax_id", "seller_address", "seller_phone",
-  "buyer_name", "buyer_tax_id", "buyer_address", "subtotal", "vat_amount", "total_amount"];
+  "buyer_name", "buyer_tax_id", "buyer_address", "subtotal", "vat_amount", "total_amount", "payment_status"];
 
 function FieldsForm({ r, editable, onSaved }: { r: ReceiptDetail; editable: boolean; onSaved: (x: ReceiptDetail) => void }) {
   const toast = useToast();
@@ -133,7 +138,13 @@ function FieldsForm({ r, editable, onSaved }: { r: ReceiptDetail; editable: bool
               {FIELD_LABELS[k]} <ConfBadge value={f.confidence} state={f.state} />
               {f.edited_by && <span className="conf b-mock">แก้โดย{f.edited_by === "employee" ? "พนักงาน" : "ฝ่ายบัญชี"}</span>}
             </label>
-            {k === "document_type" ? (
+            {k === "payment_status" ? (
+              <select id={`f-${k}`} className={`input ${isChanged ? "changed" : ""}`} disabled={!editable} value={vals[k] ?? ""}
+                onChange={(e) => setVals({ ...vals, [k]: e.target.value })}>
+                <option value="">—</option>
+                {Object.entries(PAYMENT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            ) : k === "document_type" ? (
               <select id={`f-${k}`} className={`input ${isChanged ? "changed" : ""}`} disabled={!editable} value={vals[k] ?? ""}
                 onChange={(e) => setVals({ ...vals, [k]: e.target.value })}>
                 <option value="">—</option>

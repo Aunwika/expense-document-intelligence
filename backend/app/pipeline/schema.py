@@ -10,11 +10,13 @@ DocumentType = Literal[
     "tax_invoice_receipt",       # ใบกำกับภาษี/ใบเสร็จรับเงิน
     "tax_invoice_abbreviated",   # ใบกำกับภาษีอย่างย่อ
     "general_receipt",           # ใบเสร็จรับเงินทั่วไป (ไม่ใช่ใบกำกับภาษี)
+    "substitute_receipt",        # ใบรับรองแทนใบเสร็จรับเงิน / ใบสำคัญรับเงิน (ใช้เมื่อไม่มีใบเสร็จจริง)
     "bill",                      # ใบแจ้งรายการ/ใบตรวจสอบก่อนชำระเงิน (ยังไม่ใช่หลักฐานการรับเงิน)
     "other",                     # เอกสารอื่น
     "unknown",                   # ระบุไม่ได้
 ]
 FieldState = Literal["present", "absent", "unreadable"]
+PaymentStatus = Literal["paid", "unpaid", "unknown"]
 CategoryCode = Literal["mobility", "client_entertainment", "accommodation", "not_reimbursable", "unknown"]
 
 # Fields whose presence matters for the rules — each gets a status + confidence.
@@ -22,7 +24,7 @@ KEY_FIELDS = [
     "document_type", "invoice_number", "invoice_date",
     "seller_name", "seller_tax_id", "seller_address", "seller_phone",
     "buyer_name", "buyer_tax_id", "buyer_address",
-    "subtotal", "vat_amount", "total_amount",
+    "subtotal", "vat_amount", "total_amount", "payment_status",
 ]
 
 
@@ -50,7 +52,7 @@ class Extraction(BaseModel):
     invoice_date: Optional[str] = Field(None, description="รูปแบบ YYYY-MM-DD ปี ค.ศ. (แปลง พ.ศ. → ค.ศ. โดยลบ 543)")
     seller_name: Optional[str] = None
     seller_tax_id: Optional[str] = Field(None, description="เฉพาะตัวเลขตามที่ปรากฏ ไม่เติม/ตัดหลัก")
-    seller_address: Optional[str] = None
+    seller_address: Optional[str] = Field(None, description="ที่อยู่ หรือสาขา/ที่ตั้งร้าน ตามที่พิมพ์ (เช่น 'สาขา พระราม 9', 'ด่านบางนา')")
     seller_phone: Optional[str] = None
     buyer_name: Optional[str] = None
     buyer_tax_id: Optional[str] = Field(None, description="เฉพาะตัวเลขตามที่ปรากฏ ไม่เติม/ตัดหลัก")
@@ -59,6 +61,8 @@ class Extraction(BaseModel):
     subtotal: Optional[float] = Field(None, description="ยอดก่อน VAT")
     vat_amount: Optional[float] = None
     total_amount: Optional[float] = Field(None, description="ยอดเงินรวมสุทธิ (Net Total)")
+    payment_status: PaymentStatus = Field(
+        "unknown", description="paid=พิมพ์ว่าชำระแล้ว/รับเงินแล้ว/เงินสด/โอนแล้ว, unpaid=พิมพ์ว่าค้างชำระ/เครดิต/ยังไม่ชำระ, unknown=ไม่ระบุ")
     currency: str = Field("THB", description="สกุลเงินที่พิมพ์ เช่น THB, USD, PHP (ถ้าไม่ระบุและเป็นร้านในไทยให้ THB)")
     fields: list[FieldInfo] = Field(default_factory=list)
     category: CategoryCode = "unknown"

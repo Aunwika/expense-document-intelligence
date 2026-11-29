@@ -9,11 +9,11 @@ export interface ReceiptSummary {
   reviewer: { id: number; full_name: string } | null; created_at: string; submitted_at: string | null; decided_at: string | null;
   seller_name: string | null; invoice_number: string | null; invoice_date: string | null; total_amount: number | null;
   category: string | null; category_label: string | null; is_mock: boolean; fail_count: number; review_count: number;
-  vat_claimable: boolean; fine_category: string | null; fine_category_label: string | null;
+  vat_claimable: boolean; vat_status: string | null; fine_category: string | null; fine_category_label: string | null;
 }
 export interface ReceiptDetail extends ReceiptSummary {
   fields: Record<string, FieldVal>; items: { description: string; amount: number | null }[]; raw_text: string | null;
-  category_confidence: number | null; category_reason: string | null; category_source: string;
+  category_confidence: number | null; category_reason: string | null; category_source: string; vat_reminder: string | null;
   client_name: string | null; client_company: string | null; note: string | null;
   quality: { passed?: boolean; is_digital?: boolean; metrics?: Record<string, number>; issues?: QualityIssue[] };
   error: string | null; provider: string; model: string | null; latency_ms: number | null;
@@ -115,13 +115,18 @@ export const thDate = (iso: string | null | undefined, withTime = false) => {
 export const FIELD_LABELS: Record<string, string> = {
   document_type: "ประเภทเอกสาร", invoice_number: "เลขที่ใบกำกับภาษี", invoice_date: "วันที่ออกเอกสาร",
   seller_name: "ชื่อผู้ขาย / ร้านค้า", seller_tax_id: "เลขผู้เสียภาษีผู้ขาย", seller_address: "ที่อยู่ผู้ขาย",
-  seller_phone: "เบอร์โทรผู้ขาย", buyer_name: "ชื่อบริษัทผู้ซื้อ", buyer_tax_id: "เลขผู้เสียภาษีผู้ซื้อ",
+  seller_phone: "เบอร์โทรผู้ขาย", buyer_name: "ชื่อผู้ซื้อ (บริษัท/บุคคล)", buyer_tax_id: "เลขผู้เสียภาษีผู้ซื้อ",
   buyer_address: "ที่อยู่ผู้ซื้อ", subtotal: "ยอดก่อน VAT", vat_amount: "VAT", total_amount: "ยอดเงินรวมสุทธิ",
+  payment_status: "สถานะการชำระเงิน",
+};
+export const PAYMENT_STATUS: Record<string, string> = {
+  paid: "ชำระแล้ว", unpaid: "ยังไม่ชำระ / ขายเชื่อ", unknown: "ไม่ระบุ",
 };
 export const DOC_TYPES: Record<string, string> = {
   tax_invoice_full: "ใบกำกับภาษีเต็มรูป", tax_invoice_receipt: "ใบกำกับภาษี/ใบเสร็จรับเงิน",
-  tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ", general_receipt: "ใบเสร็จทั่วไป", bill: "ใบแจ้งรายการ (ยังไม่ใช่ใบเสร็จ)",
-  other: "เอกสารอื่น", unknown: "ระบุไม่ได้",
+  tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ", general_receipt: "ใบเสร็จทั่วไป",
+  substitute_receipt: "ใบรับรองแทนใบเสร็จ / ใบสำคัญรับเงิน", bill: "บิล / ใบแจ้งหนี้ (ยังไม่ใช่ใบเสร็จ)",
+  other: "เอกสารอื่น (สลิป เมนู ใบเสนอราคา)", unknown: "ระบุไม่ได้",
 };
 export const CATEGORIES: Record<string, string> = {
   mobility: "ค่าเดินทาง", client_entertainment: "ค่ารับรองลูกค้า/อาหาร", accommodation: "ค่าที่พัก",

@@ -15,6 +15,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("STORAGE_DIR", str(tmp_path / "storage"))
     monkeypatch.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-123")
     monkeypatch.setenv("COMPANY_NAME", "")
+    monkeypatch.setenv("RECEIPT_MAX_AGE_DAYS", "3650")  # sample receipts are from 2024–2025 (same as the demo setting)
     from app.core import config, db
     from app import services
     config.reset_settings_cache()

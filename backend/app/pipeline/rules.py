@@ -36,6 +36,7 @@ class Company:
     name: str = ""
     address: str = ""
     province: str = ""
+    name_en: str = ""
 
 
 @dataclass
@@ -65,6 +66,8 @@ DOC_LABELS = {
     "tax_invoice_receipt": "ใบกำกับภาษี/ใบเสร็จรับเงิน",
     "tax_invoice_abbreviated": "ใบกำกับภาษีอย่างย่อ",
     "general_receipt": "ใบเสร็จรับเงินทั่วไป",
+    "substitute_receipt": "ใบรับรองแทนใบเสร็จ / ใบสำคัญรับเงิน",
+    "bill": "ใบแจ้งรายการ / ใบแจ้งหนี้",
     "other": "เอกสารอื่น",
     "unknown": "ระบุไม่ได้",
 }
@@ -82,8 +85,10 @@ def r1_document_type(d: DocInput) -> RuleResult:
         return RuleResult("R1", name, FAIL, "เป็นใบกำกับภาษีอย่างย่อ — ไม่รับ กรุณาขอใบกำกับภาษีเต็มรูปจากร้านค้า", {"type": t})
     if t == "general_receipt":
         return RuleResult("R1", name, FAIL, "เป็นใบเสร็จทั่วไป ไม่ใช่ใบกำกับภาษี — ใช้ขอคืนภาษีซื้อไม่ได้", {"type": t})
-    if t == "other":
-        return RuleResult("R1", name, FAIL, "ไม่ใช่ใบกำกับภาษีหรือใบเสร็จ", {"type": t})
+    if t == "substitute_receipt":
+        return RuleResult("R1", name, FAIL, "ใบรับรองแทนใบเสร็จ ไม่ใช่ใบกำกับภาษี — ใช้ขอคืนภาษีซื้อไม่ได้", {"type": t})
+    if t in ("other", "bill"):
+        return RuleResult("R1", name, FAIL, f"เป็น{label} ไม่ใช่ใบกำกับภาษี", {"type": t})
     return RuleResult("R1", name, REVIEW, "AI ระบุประเภทเอกสารไม่ได้ — ให้ฝ่ายบัญชีตรวจ", {"type": t})
 
 
@@ -98,10 +103,11 @@ def r2_company_name(d: DocInput, co: Company) -> RuleResult:
         return RuleResult("R2", name, FAIL, "ไม่พบชื่อบริษัทผู้ซื้อบนเอกสาร", {"expected": co.name})
     if st == "unreadable" or not buyer:
         return RuleResult("R2", name, REVIEW, "อ่านชื่อผู้ซื้อไม่ชัด — โปรดตรวจ", {"expected": co.name, "found": buyer})
-    a, b = normalize_company(buyer), normalize_company(co.name)
-    sim = similarity(a, b)
+    a = normalize_company(buyer)
+    names = [n for n in (co.name, co.name_en) if n]
+    sim = max(similarity(a, normalize_company(n)) for n in names)
     det = {"expected": co.name, "found": buyer, "similarity": round(sim, 3)}
-    if a == b:
+    if any(a == normalize_company(n) for n in names):
         return RuleResult("R2", name, PASS, "ชื่อผู้ซื้อตรงกับข้อมูลบริษัท", det)
     if sim >= 0.85 or d.c("buyer_name") < LOW_CONF:
         return RuleResult("R2", name, REVIEW, f"ชื่อผู้ซื้อใกล้เคียงแต่ไม่ตรงทุกตัว (\"{buyer}\") — อาจอ่านผิดหรือสะกดผิด", det)
@@ -155,7 +161,7 @@ def r3_tax_id(d: DocInput, co: Company) -> RuleResult:
 def r4_mandatory_fields(d: DocInput) -> RuleResult:
     """ม.86/4: ชื่อ/ที่อยู่/เลขผู้เสียภาษีผู้ขาย, ชื่อ/ที่อยู่ผู้ซื้อ, เลขที่และวันที่ออกเอกสาร.
     Telephone is company policy only → warning, never FAIL."""
-    name = "R4 ข้อมูลบังคับ ม.86/4 (ที่อยู่ / ผู้ขาย / เลขที่ / วันที่)"
+    name = "R4 ข้อมูลบังคับ ม.86/4 (ผู้ขาย / ที่อยู่ / เลขที่ / วันที่ / รายการ)"
     required = {
         "seller_name": "ชื่อผู้ขาย", "seller_address": "ที่อยู่ผู้ขาย", "seller_tax_id": "เลขผู้เสียภาษีผู้ขาย",
         "buyer_address": "ที่อยู่ผู้ซื้อ", "invoice_number": "เลขที่ใบกำกับภาษี", "invoice_date": "วันที่ออกเอกสาร",
@@ -183,8 +189,10 @@ def r4_mandatory_fields(d: DocInput) -> RuleResult:
     det = {"missing": missing, "unreadable": unreadable, "problems": problems, "warnings": warnings}
     if missing or problems:
         return RuleResult("R4", name, FAIL, "ข้อมูลไม่ครบ: " + ", ".join(missing + problems), det)
+    if not d.v("items"):
+        unreadable.append("รายการสินค้า/บริการ (ไม่พบ)")
     if unreadable:
-        return RuleResult("R4", name, REVIEW, "อ่านไม่ชัด: " + ", ".join(unreadable), det)
+        return RuleResult("R4", name, REVIEW, "อ่านไม่ชัด/ไม่พบ: " + ", ".join(unreadable), det)
     msg = "ข้อมูลบังคับครบ" + (f" (หมายเหตุ: {warnings[0]})" if warnings else "")
     return RuleResult("R4", name, PASS, msg, det)
 
@@ -221,23 +229,69 @@ def r6_amount_extraction(d: DocInput) -> RuleResult:
     return RuleResult("R6", name, PASS, f"ยอดรวมสุทธิ {total:,.2f} บาท", det)
 
 
+# ------------------------------------------------------------------ amounts (shared by E5 and R7)
+SERVICE_CHARGE = 0.10
+
+
+def amount_check(sub: Optional[float], vat: Optional[float], tot: Optional[float]) -> tuple[str, str, dict[str, Any]]:
+    """Arithmetic of a Thai receipt. Returns (kind, message, details):
+    na (not enough numbers) · ok · ok_service (10 % service charge before VAT) · non_vat (shop charges no VAT) · mismatch."""
+    if tot is None:
+        return "na", "ไม่มียอดรวม — ข้ามการตรวจ", {}
+    if (vat is None or abs(vat) < 0.005) and sub is not None and abs(sub - tot) <= AMOUNT_TOL:
+        return "non_vat", f"ร้านไม่คิด VAT · ยอด {tot:,.2f}", {}
+    if vat is not None and abs(vat) < 0.005 and sub is None:
+        return "non_vat", f"ร้านไม่คิด VAT · ยอด {tot:,.2f}", {}
+    if sub is None or vat is None:
+        return "na", "ไม่มีครบทั้งยอดก่อนภาษี VAT และยอดรวม — ข้ามการตรวจ", {}
+    gap = tot - vat - sub
+    det = {"expected_vat": round(sub * VAT_RATE, 2), "sum_diff": round(sub + vat - tot, 2)}
+    if abs(gap) <= AMOUNT_TOL and abs(vat - sub * VAT_RATE) <= AMOUNT_TOL:
+        return "ok", "ยอดก่อน VAT + VAT 7% = ยอดรวม", det
+    if abs(gap) > AMOUNT_TOL and abs(gap - SERVICE_CHARGE * sub) <= 1.5 and abs(vat - VAT_RATE * (sub + gap)) <= AMOUNT_TOL:
+        return "ok_service", f"ยอด {sub:,.2f} + ค่าบริการ 10% {gap:,.2f} + VAT 7% = {tot:,.2f}", det | {"service_charge": round(gap, 2)}
+    probs = []
+    if abs(gap) > AMOUNT_TOL:
+        probs.append(f"{sub:,.2f} + {vat:,.2f} ≠ {tot:,.2f}")
+    if abs(vat - sub * VAT_RATE) > AMOUNT_TOL:
+        probs.append(f"VAT {vat:,.2f} ไม่ใช่ 7% ของ {sub:,.2f}")
+    return "mismatch", "; ".join(probs), det
+
+
 # ------------------------------------------------------------------ R7
 def r7_amount_consistency(d: DocInput) -> RuleResult:
     name = "R7 ความสอดคล้องของยอด (VAT 7%)"
-    sub, vat, tot = d.v("subtotal"), d.v("vat_amount"), d.v("total_amount")
-    if None in (sub, vat, tot):
+    kind, msg, det = amount_check(d.v("subtotal"), d.v("vat_amount"), d.v("total_amount"))
+    if kind == "na":
         return RuleResult("R7", name, NA, "ตัวเลขไม่ครบ 3 ค่า — ตรวจความสอดคล้องไม่ได้")
-    exp_vat = round(sub * VAT_RATE, 2)
-    det = {"expected_vat": exp_vat, "vat_diff": round(vat - exp_vat, 2), "sum_diff": round(sub + vat - tot, 2)}
-    errs = []
-    if abs(vat - exp_vat) > AMOUNT_TOL:
-        errs.append(f"VAT {vat:,.2f} ≠ 7% ของ {sub:,.2f} ({exp_vat:,.2f})")
-    if abs(sub + vat - tot) > AMOUNT_TOL:
-        errs.append(f"ยอดก่อน VAT + VAT = {sub + vat:,.2f} ≠ ยอดรวม {tot:,.2f}")
-    if not errs:
-        return RuleResult("R7", name, PASS, "ยอดก่อน VAT + VAT 7% = ยอดรวม", det)
+    if kind in ("ok", "ok_service"):
+        return RuleResult("R7", name, PASS, msg, det)
+    if kind == "non_vat":
+        return RuleResult("R7", name, FAIL, "ไม่มี VAT บนเอกสาร — ไม่มีภาษีซื้อให้ขอคืน", det)
     low = min(d.c("subtotal"), d.c("vat_amount"), d.c("total_amount")) < LOW_CONF
-    return RuleResult("R7", name, REVIEW if low else FAIL, "; ".join(errs), det)
+    return RuleResult("R7", name, REVIEW if low else FAIL, msg, det)
+
+
+# ------------------------------------------------------------------ R8
+CAR_RELATED = {"fuel", "ev", "car_service"}           # input VAT forbidden for passenger cars (ม.82/5), fine for pickups
+MEAL_UNCLEAR = {"cafe", "travel_meal"}
+
+
+def r8_blocked_input_vat(fine: Optional[str], chosen: Optional[str]) -> RuleResult:
+    """ภาษีซื้อต้องห้ามตามประเภทค่าใช้จ่าย (ม.82/5). `chosen` = coarse category a person picked (wins over the model)."""
+    name = "R8 ภาษีซื้อต้องห้ามตามประเภทค่าใช้จ่าย (ม.82/5)"
+    det = {"category": fine, "chosen": chosen}
+    if chosen == "not_reimbursable":
+        return RuleResult("R8", name, FAIL, "ไม่ใช่ค่าใช้จ่ายของกิจการ — ขอคืนภาษีซื้อไม่ได้", det)
+    if chosen == "client_entertainment" or (chosen is None and fine == "client_meal"):
+        return RuleResult("R8", name, FAIL, "ค่ารับรองเป็นภาษีซื้อต้องห้าม (ม.82/5(4)) — ลงเป็นค่าใช้จ่ายได้แต่ขอคืน VAT ไม่ได้", det)
+    if chosen is None and fine == "not_business":
+        return RuleResult("R8", name, REVIEW, "ดูเป็นค่าใช้จ่ายส่วนตัว — ถ้าไม่ใช่ของกิจการ ขอคืนภาษีซื้อไม่ได้", det)
+    if fine in CAR_RELATED:
+        return RuleResult("R8", name, REVIEW, "ค่าน้ำมัน/ชาร์จ/ซ่อมรถ: ถ้าเป็นรถยนต์นั่ง (≤10 ที่นั่ง) ภาษีซื้อต้องห้าม · รถกระบะขอคืนได้ — โปรดระบุชนิดรถ", det)
+    if chosen is None and fine in MEAL_UNCLEAR:
+        return RuleResult("R8", name, REVIEW, "ค่าอาหาร/เครื่องดื่ม: ถ้าเป็นค่ารับรองลูกค้า ขอคืนภาษีซื้อไม่ได้ — โปรดเลือกหมวด", det)
+    return RuleResult("R8", name, PASS, "ไม่ใช่ภาษีซื้อต้องห้าม", det)
 
 
 # ------------------------------------------------------------------ category
@@ -273,12 +327,14 @@ def category_check(ai_cat: str, ai_conf: float, kw_cat: Optional[str], seller_ad
 
 # ------------------------------------------------------------------ run all
 def run_rules(values: dict[str, Any], states: dict[str, str], conf: dict[str, float], co: Company,
-              dup: Optional[dict[str, Any]], ai_cat: str, ai_cat_conf: float, kw_cat: Optional[str]) -> list[RuleResult]:
+              dup: Optional[dict[str, Any]], fine_category: Optional[str] = None,
+              chosen_category: Optional[str] = None) -> list[RuleResult]:
+    """Tax-invoice rules R1–R8: can the company claim the input VAT? (they never block a reimbursement)"""
     d = DocInput(values, states, conf)
     return [
         r1_document_type(d), r2_company_name(d, co), r3_tax_id(d, co), r4_mandatory_fields(d),
         r5_duplicate(dup), r6_amount_extraction(d), r7_amount_consistency(d),
-        category_check(ai_cat, ai_cat_conf, kw_cat, values.get("seller_address"), co),
+        r8_blocked_input_vat(fine_category, chosen_category),
     ]
 
 

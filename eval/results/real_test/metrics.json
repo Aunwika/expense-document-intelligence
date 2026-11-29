@@ -1,42 +1,43 @@
 {
  "n_documents": 117,
  "n_receipts": 13,
- "decision_accuracy": 0.812,
- "wrongly_paid_rate": 0.0215,
- "good_receipt_stopped_rate": 0.4583,
- "pass_precision": 0.8667,
- "pass_recall": 0.5417,
+ "decision_accuracy": 0.7949,
+ "wrongly_paid_rate": 0.0108,
+ "good_receipt_stopped_rate": 0.625,
+ "pass_precision": 0.9,
+ "pass_recall": 0.375,
  "gate_precision": 0.9219,
  "gate_recall": 0.9077,
  "field_accuracy": {
   "seller_tax_id": 0.7619,
-  "invoice_number": 0.7347,
-  "invoice_date": 0.5283,
-  "subtotal": 0.5714,
+  "invoice_number": 0.6939,
+  "invoice_date": 0.4717,
+  "subtotal": 0.5476,
   "vat_amount": 0.9286,
-  "total_amount": 0.8679
+  "total_amount": 0.8868
  },
- "category_fine_accuracy": 0.9038,
- "category_group_accuracy": 0.9038,
- "latency_ms_p50": 112880,
- "latency_ms_p95": 289632,
+ "category_fine_accuracy": 0.8868,
+ "category_group_accuracy": 0.9057,
+ "latency_ms_p50": 184807,
+ "latency_ms_p95": 361327,
  "vat_claimable_rate": 0.0,
  "cost_per_document_thb": 0,
  "decision_accuracy_by_condition": {
-  "orig": 0.692,
-  "rotate": 0.538,
-  "jpeg": 0.846,
-  "dim": 0.692,
+  "orig": 0.538,
+  "rotate": 0.615,
+  "jpeg": 0.692,
+  "dim": 0.538,
   "dark": 1.0,
   "motion": 0.923,
   "defocus": 1.0,
   "tiny": 1.0,
-  "blown": 0.615
+  "blown": 0.846
  },
  "rules_stopping_good_receipts": {
-  "E5": 4,
-  "E2": 4,
-  "E7": 3,
-  "E1": 1
+  "E3": 11,
+  "E5": 3,
+  "E6": 3,
+  "E2": 3,
+  "E7": 2
  }
 }

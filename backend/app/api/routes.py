@@ -356,6 +356,7 @@ def employees(user: User = Depends(require_accountant), db: Session = Depends(ge
 # ================================================================== master data
 class CompanyIn(BaseModel):
     name: str = ""
+    name_en: str = ""
     tax_id: str
     address: str = ""
     province: str = ""
@@ -364,7 +365,8 @@ class CompanyIn(BaseModel):
 @router.get("/company")
 def get_company(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     c = db.scalar(select(CompanyMaster).limit(1))
-    return {"name": c.name, "tax_id": c.tax_id, "address": c.address, "province": c.province} if c else None
+    return {"name": c.name, "name_en": c.name_en or "", "tax_id": c.tax_id, "address": c.address,
+            "province": c.province} if c else None
 
 
 @router.put("/company")
@@ -373,8 +375,9 @@ def put_company(body: CompanyIn, user: User = Depends(require_accountant), db: S
     if len(tax) != 13:
         raise HTTPException(422, "เลขผู้เสียภาษีต้องมี 13 หลัก")
     c = db.scalar(select(CompanyMaster).limit(1)) or CompanyMaster(tax_id=tax)
-    old = {"name": c.name, "tax_id": c.tax_id, "address": c.address, "province": c.province}
+    old = {"name": c.name, "name_en": c.name_en, "tax_id": c.tax_id, "address": c.address, "province": c.province}
     c.name, c.tax_id, c.address, c.province = body.name.strip(), tax, body.address.strip(), body.province.strip()
+    c.name_en = body.name_en.strip()
     db.add(c)
     svc.audit(db, user, "update_company", "company_master", c.id, old, body.model_dump() | {"tax_id": tax})
     db.commit()

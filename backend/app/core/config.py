@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     company_name: str = ""
     company_address: str = ""
     company_province: str = ""
+    company_name_en: str = ""
+    receipt_max_age_days: int = 90  # policy: submit a receipt within N days (older → REVIEW)
 
     @property
     def storage_path(self) -> Path:

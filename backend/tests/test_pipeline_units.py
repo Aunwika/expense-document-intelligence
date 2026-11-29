@@ -4,7 +4,7 @@ import pytest
 
 from app.pipeline import quality as q
 from app.pipeline.duplicates import Fingerprint, find_duplicate
-from app.pipeline.rules import (FAIL, NA, PASS, REVIEW, Company, DocInput, category_check, overall_status,
+from app.pipeline.rules import (FAIL, NA, PASS, REVIEW, Company, DocInput, overall_status, r8_blocked_input_vat,
                                 r1_document_type, r2_company_name, r3_tax_id, r4_mandatory_fields, r6_amount_extraction,
                                 r7_amount_consistency)
 from app.pipeline.thai import address_complete, digits_only, find_province, make_valid_tax_id, tax_id_checksum_ok
@@ -16,7 +16,7 @@ GOOD = {
     "seller_name": "ร้าน ก", "seller_tax_id": make_valid_tax_id("010555000001"),
     "seller_address": "1 ถนนสีลม แขวงสีลม เขตบางรัก กรุงเทพมหานคร 10500", "seller_phone": "02-000-0000",
     "buyer_name": CO.name, "buyer_tax_id": CO.tax_id, "buyer_address": "99/9 ถนนตัวอย่าง กรุงเทพมหานคร 10500",
-    "subtotal": 100.0, "vat_amount": 7.0, "total_amount": 107.0,
+    "subtotal": 100.0, "vat_amount": 7.0, "total_amount": 107.0, "items": [{"description": "สินค้า", "amount": 100.0}],
 }
 
 
@@ -44,7 +44,7 @@ def test_thai_digits_and_address():
 def test_happy_path_all_pass():
     d = doc()
     for r in (r1_document_type(d), r2_company_name(d, CO), r3_tax_id(d, CO), r4_mandatory_fields(d),
-              r6_amount_extraction(d), r7_amount_consistency(d)):
+              r6_amount_extraction(d), r7_amount_consistency(d), r8_blocked_input_vat("office", None)):
         assert r.status == PASS, (r.code, r.message)
 
 
@@ -102,12 +102,16 @@ def test_r7_vat_mismatch():
     assert r7_amount_consistency(doc(subtotal=None)).status == NA
 
 
-def test_category_rules():
-    assert category_check("not_reimbursable", 0.9, None, None, CO).status == FAIL
-    assert category_check("mobility", 0.5, None, None, CO).status == REVIEW
-    assert category_check("mobility", 0.9, "client_entertainment", None, CO).status == REVIEW
-    assert category_check("accommodation", 0.9, None, "เขตราชเทวี กรุงเทพมหานคร 10400", CO).status == REVIEW
-    assert category_check("accommodation", 0.9, None, "อ.เมือง เชียงใหม่ 50200", CO).status == PASS
+def test_r4_missing_items_is_review():
+    assert r4_mandatory_fields(doc(items=[])).status == REVIEW
+
+
+def test_r8_blocked_input_vat():
+    assert r8_blocked_input_vat("client_meal", None).status == FAIL
+    assert r8_blocked_input_vat("cafe", "client_entertainment").status == FAIL
+    assert r8_blocked_input_vat("fuel", "mobility").status == REVIEW
+    assert r8_blocked_input_vat("cafe", None).status == REVIEW
+    assert r8_blocked_input_vat("hotel", "accommodation").status == PASS
 
 
 def test_overall_status_priority():

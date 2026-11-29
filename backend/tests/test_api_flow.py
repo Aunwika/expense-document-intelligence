@@ -86,9 +86,9 @@ def test_quality_gate_rejects_blurry(client):
 
 def test_human_edit_is_audited_and_revalidated(client):
     emp = login(client, "somying")
-    # B33 (fictional NetLink receipt): printed 1,248.00 + 87.36 but total 1,330.00 → E5 FAIL
+    # B33 (fictional NetLink receipt): printed 1,248.00 + 87.36 but total 1,330.00 → E5 REVIEW (misprint or misread?)
     rec = upload(client, emp, sample("B33_orig")).json()["receipt"]
-    assert next(v for v in rec["validations"] if v["code"] == "E5")["status"] == "FAIL"
+    assert next(v for v in rec["validations"] if v["code"] == "E5")["status"] == "REVIEW"
     fixed = client.patch(f"/api/receipts/{rec['id']}", headers=emp, json={"fields": {"total_amount": 1335.36}}).json()
     assert next(v for v in fixed["validations"] if v["code"] == "E5")["status"] == "PASS"
     assert fixed["fields"]["total_amount"]["edited_by"] == "employee"

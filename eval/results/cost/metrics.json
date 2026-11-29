@@ -3,24 +3,24 @@
   "machine": "MacBook Air M1, RAM 8 GB, Ollama qwen3.5:4b (ทีละ 1 ใบ)",
   "n_read": 53,
   "n_gate_blocked": 64,
-  "read_p50_s": 112.9,
-  "read_p95_s": 289.6,
-  "read_mean_s": 146.5,
-  "read_min_s": 61.9,
-  "read_max_s": 358.4,
-  "ai_share": 0.9984,
-  "non_ai_mean_s": 0.23,
-  "gate_p50_s": 0.07,
-  "gate_max_s": 0.419,
-  "eval_wall_hours": 2.16,
-  "throughput_docs_per_hour": 24.6,
+  "read_p50_s": 184.8,
+  "read_p95_s": 361.3,
+  "read_mean_s": 210.6,
+  "read_min_s": 97.6,
+  "read_max_s": 453.7,
+  "ai_share": 0.9988,
+  "non_ai_mean_s": 0.25,
+  "gate_p50_s": 0.128,
+  "gate_max_s": 0.326,
+  "eval_wall_hours": 3.1,
+  "throughput_docs_per_hour": 17.1,
   "app_ai_calls": 15,
   "app_ai_failures": 1,
   "tokens_in_mean": 2012,
   "tokens_out_mean": 713,
   "money_spent_thb": 0,
-  "electricity_thb_per_doc": 0.0034,
-  "electricity_thb_whole_eval": 0.18
+  "electricity_thb_per_doc": 0.0049,
+  "electricity_thb_whole_eval": 0.26
  },
  "assumptions": {
   "thb_per_usd": 33.5,
@@ -52,7 +52,7 @@
   },
   "mac_mini_capacity_docs_month": 9051,
   "gpu_capacity_docs_month": 175200,
-  "pass_share_used": 0.433,
+  "pass_share_used": 0.3,
   "scenarios": {
    "บริษัทเล็ก (20 คน × 25 ใบ)": {
     "docs_month": 500,
@@ -75,9 +75,9 @@
      "thb_per_doc": 31.62
     },
     "accountant_manual_thb_month": 4500,
-    "accountant_assisted_thb_month": 3200,
-    "saving_thb_month": 1300,
-    "saving_thb_per_doc": 2.6
+    "accountant_assisted_thb_month": 3600,
+    "saving_thb_month": 900,
+    "saving_thb_per_doc": 1.8
    },
    "บริษัทกลาง (100 คน × 25 ใบ)": {
     "docs_month": 2500,
@@ -100,9 +100,9 @@
      "thb_per_doc": 6.34
     },
     "accountant_manual_thb_month": 22500,
-    "accountant_assisted_thb_month": 16000,
-    "saving_thb_month": 6500,
-    "saving_thb_per_doc": 2.6
+    "accountant_assisted_thb_month": 18000,
+    "saving_thb_month": 4500,
+    "saving_thb_per_doc": 1.8
    },
    "ขายหลายบริษัท (SaaS)": {
     "docs_month": 25000,
@@ -125,9 +125,9 @@
      "thb_per_doc": 0.65
     },
     "accountant_manual_thb_month": 225000,
-    "accountant_assisted_thb_month": 159996,
-    "saving_thb_month": 65004,
-    "saving_thb_per_doc": 2.6
+    "accountant_assisted_thb_month": 180000,
+    "saving_thb_month": 45000,
+    "saving_thb_per_doc": 1.8
    }
   }
  }

@@ -49,6 +49,7 @@ class CompanyMaster(Base):
     __tablename__ = "company_master"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(300), default="")
+    name_en: Mapped[str] = mapped_column(String(300), default="")
     tax_id: Mapped[str] = mapped_column(String(13))
     address: Mapped[str] = mapped_column(Text, default="")
     province: Mapped[str] = mapped_column(String(100), default="")
@@ -141,6 +142,7 @@ class ExtractedData(Base):
     subtotal: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     vat_amount: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     total_amount: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    payment_status: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     field_status: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)      # present | absent | unreadable
     confidence: Mapped[dict[str, float]] = mapped_column(JSON, default=dict)
@@ -257,8 +259,20 @@ def reset_engine() -> None:
     _engine, _SessionLocal = None, None
 
 
+# columns added after the first release: SQLite create_all() does not alter existing tables
+_ADDED_COLUMNS = [("company_master", "name_en", "VARCHAR(300) DEFAULT ''"),
+                  ("extracted_data", "payment_status", "VARCHAR(10)")]
+
+
 def init_db() -> None:
-    Base.metadata.create_all(get_engine())
+    from sqlalchemy import inspect, text
+    eng = get_engine()
+    Base.metadata.create_all(eng)
+    insp = inspect(eng)
+    with eng.begin() as con:
+        for table, col, ddl in _ADDED_COLUMNS:
+            if col not in {c["name"] for c in insp.get_columns(table)}:
+                con.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
 
 
 def get_db():

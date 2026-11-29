@@ -14,6 +14,7 @@ import statistics
 import sys
 import time
 from collections import Counter
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,7 @@ sys.path.insert(0, str(ROOT / "eval"))
 
 from app.core.config import get_settings  # noqa: E402
 from app.pipeline.duplicates import Fingerprint  # noqa: E402
+from app.pipeline.expense import ClaimContext, vat_status  # noqa: E402
 from app.pipeline.extractors import build_extractor  # noqa: E402
 from app.pipeline.learned import COARSE  # noqa: E402
 from app.pipeline.rules import Company  # noqa: E402
@@ -32,6 +34,14 @@ OUT = ROOT / "eval/results/real_test"
 PRIV = OUT / "private"
 VARIANTS = ["orig", "rotate", "jpeg", "dim", "dark", "motion", "defocus", "tiny", "blown"]
 FIELDS = ["seller_tax_id", "invoice_number", "invoice_date", "subtotal", "vat_amount", "total_amount"]
+EMPLOYEE = "สมหญิง ขายเก่ง"  # the demo claimant (same as eval/check_expense_rules.py)
+
+
+def claim_context(r: dict) -> ClaimContext:
+    """Assumption: the employee submits the receipt 7 days after the date printed on it (policy: within 90 days)."""
+    d = r["ground_truth"].get("invoice_date")
+    return ClaimContext(employee_name=EMPLOYEE, reference_date=date.fromisoformat(d) + timedelta(days=7) if d else None,
+                        max_age_days=90)
 
 
 def rows() -> list[dict]:
@@ -45,16 +55,20 @@ def run() -> None:
     done = {json.loads(l)["document_id"] for l in pred_path.read_text(encoding="utf-8").splitlines() if l.strip()} if pred_path.exists() else set()
     s = get_settings()
     cj = json.loads((ROOT / "dataset/company.json").read_text(encoding="utf-8"))
-    co = Company(tax_id=cj["tax_id"], name=cj["name"], address=cj["address"], province=cj["province"])
+    co = Company(tax_id=cj["tax_id"], name=cj["name"], address=cj["address"], province=cj["province"],
+                 name_en=cj.get("name_en", ""))
     ex = build_extractor("ollama", s.ollama_model, s.ollama_url)
     todo = [r for r in rows() if r["document_id"] not in done]
     print(f"{len(todo)} to go ({len(done)} already done)", flush=True)
     for i, r in enumerate(todo, 1):
         t = time.time()
-        res = process_document(ROOT / r["image_path"], co, [], ex, receipt_id=i)  # no pool: duplicates are tested elsewhere
+        res = process_document(ROOT / r["image_path"], co, [], ex, receipt_id=i,  # no pool: duplicates are tested elsewhere
+                               ctx=claim_context(r))
         p = {"document_id": r["document_id"], "stage": res.stage, "decision": res.ai_status, "error": res.error,
-             "vat_claimable": res.vat_claimable, "fine_category": (res.fine_category or {}).get("category"),
-             "values": {k: res.values.get(k) for k in FIELDS + ["document_type", "seller_name", "buyer_name"]},
+             "vat_claimable": res.vat_claimable, "vat_status": vat_status(res.rules) if res.rules else None,
+             "fine_category": (res.fine_category or {}).get("category"),
+             "values": {k: res.values.get(k) for k in FIELDS + ["document_type", "seller_name", "seller_address",
+                                                                 "buyer_name", "buyer_tax_id", "payment_status"]},
              "rules": [{"code": x.code, "status": x.status, "message": x.message} for x in res.rules],
              "quality": res.quality, "latency_ms": res.timings_ms.get("total"), "ai_ms": res.timings_ms.get("ai")}
         with open(pred_path, "a", encoding="utf-8") as f:
@@ -124,7 +138,7 @@ def report() -> None:
     m["rules_stopping_good_receipts"] = dict(blame.most_common())
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "metrics.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), encoding="utf-8")
-    L = ["# Evaluation on real receipts (test split — never used for training or tuning)", "",
+    L = ["# Evaluation on real receipts (test split — never used for training or tuning) — rules v3 (report/RULES.md)", "",
          f"{m['n_documents']} photos from {m['n_receipts']} real receipts · local AI (Ollama qwen3.5:4b) · cost 0 บาท", "",
          "| Metric | Value |", "|---|---:|",
          f"| Decision accuracy (PASS / REVIEW / FAIL) | {m['decision_accuracy']:.1%} |",

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import io
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -20,6 +20,7 @@ from .pipeline.duplicates import Fingerprint, dedup_key
 from .pipeline.extractors import build_extractor
 from .pipeline.rules import Company, overall_status
 from .pipeline.learned import COARSE, FINE_TH
+from .pipeline.expense import ClaimContext
 from .pipeline.run import PipelineResult, decision, evaluate, process_document
 from .pipeline.schema import KEY_FIELDS
 
@@ -64,8 +65,8 @@ def company_rules(db: Session) -> Company:
     c = db.scalar(select(CompanyMaster).limit(1))
     if c is None:
         s = get_settings()
-        return Company(s.company_tax_id, s.company_name, s.company_address, s.company_province)
-    return Company(c.tax_id, c.name, c.address, c.province)
+        return Company(s.company_tax_id, s.company_name, s.company_address, s.company_province, s.company_name_en)
+    return Company(c.tax_id, c.name, c.address, c.province, c.name_en or "")
 
 
 def fingerprints(db: Session, exclude_id: Optional[int] = None) -> list[Fingerprint]:
@@ -184,7 +185,9 @@ def write_validations(db: Session, r: Receipt, rules, dup: dict) -> None:
 def process_upload(db: Session, user: User, filename: str, data: bytes) -> tuple[Optional[Receipt], PipelineResult]:
     mime = validate_upload(filename, data)
     original, preview = store_upload(filename, data)
-    res = process_document(original, company_rules(db), fingerprints(db), get_extractor())
+    ctx = ClaimContext(employee_name=user.full_name, reference_date=date.today(),
+                       max_age_days=get_settings().receipt_max_age_days)
+    res = process_document(original, company_rules(db), fingerprints(db), get_extractor(), ctx=ctx)
     if res.stage == "quality_failed":
         audit(db, user, "upload_rejected_quality", "upload", None, None,
               {"file": filename, "issues": [i["code"] for i in res.quality.get("issues", [])]})
@@ -252,11 +255,15 @@ def revalidate(db: Session, r: Receipt) -> None:
         return
     values = {k: getattr(ed, k) for k in KEY_FIELDS} | {"items": ed.items or []}
     cat = r.category or "unknown"
-    cat_conf = 1.0 if r.category_source in ("employee", "accountant") else (r.category_confidence or 0.0)
+    chosen = r.category if r.category_source in ("employee", "accountant") else None
+    cat_conf = 1.0 if chosen else (r.category_confidence or 0.0)
+    ref = r.created_at.date() if r.created_at else date.today()  # age is judged at the time of the claim
+    ctx = ClaimContext(employee_name=r.owner.full_name if r.owner else None, chosen_category=chosen,
+                       reference_date=ref, max_age_days=get_settings().receipt_max_age_days)
     rules, dup, _ = evaluate(values, ed.field_status or {}, ed.confidence or {}, company_rules(db), img.sha256,
                              img.phash, fingerprints(db, exclude_id=r.id), cat, cat_conf, r.id,
                              ed.raw_text or "", bool((ed.ai_values or {}).get("suspicious_instructions")),
-                             (ed.ai_values or {}).get("currency") or "THB")
+                             (ed.ai_values or {}).get("currency") or "THB", ctx)
     write_validations(db, r, rules, dup)
 
 
@@ -267,6 +274,8 @@ def submit_blockers(r: Receipt) -> list[str]:
         reasons.append("กรุณาเลือกหมวดค่าใช้จ่าย")
     if r.category == "client_entertainment" and not (r.client_name and r.client_company):
         reasons.append("ค่ารับรองลูกค้า ต้องกรอกชื่อลูกค้าและชื่อบริษัทลูกค้า")
+    if r.extracted and r.extracted.document_type == "substitute_receipt" and not (r.note or "").strip():
+        reasons.append("ใบรับรองแทนใบเสร็จ ต้องเขียนเหตุผลว่าทำไมไม่มีใบเสร็จ (ช่องหมายเหตุ)")
     return reasons
 
 

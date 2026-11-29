@@ -41,17 +41,20 @@ SYSTEM_PROMPT = """คุณคือระบบอ่านเอกสาร�
 2. ถ้าฟิลด์ไม่มีบนเอกสาร → ค่า null และ state="absent"; ถ้ามีแต่อ่านไม่ออก/ไม่แน่ใจ (เบลอ ซีด ถูกบัง) → ค่า null หรือค่าที่อ่านได้บางส่วน และ state="unreadable"
 3. ใส่ fields ให้ครบทุกฟิลด์ใน KEY_FIELDS พร้อม confidence 0.0–1.0 ตามความมั่นใจจริง (ตัวเลขที่ชัดเจน ≥0.95; ตัวเลขที่เลือนบางหลัก ≤0.6)
 4. แยก "ผู้ขาย/ผู้ออกเอกสาร" (ส่วนหัวเอกสาร) กับ "ผู้ซื้อ/ลูกค้า" (ช่อง "ลูกค้า", "ผู้ซื้อ", "Customer", "Sold to", "Bill to") ให้ถูก ห้ามนำเลขภาษีผู้ขายไปใส่ช่องผู้ซื้อ
-5. ตัวเลขเงิน: subtotal = ยอดก่อน VAT, vat_amount = ภาษีมูลค่าเพิ่ม, total_amount = ยอดเงินรวมสุทธิ ใช้ตัวเลขตามเอกสาร (ไม่คำนวณเอง) ไม่มีเครื่องหมายจุลภาค
+5. items = รายการสินค้า/บริการทุกบรรทัดที่พิมพ์ในตาราง (description ตามที่พิมพ์ + amount จำนวนเงินของบรรทัดนั้น) ห้ามเว้นว่างถ้าเอกสารมีรายการ
+   ตัวเลขเงิน: subtotal = ยอดก่อน VAT, vat_amount = ภาษีมูลค่าเพิ่ม, total_amount = ยอดเงินรวมสุทธิ ใช้ตัวเลขตามเอกสาร (ไม่คำนวณเอง) ไม่มีเครื่องหมายจุลภาค
 6. วันที่: invoice_date_text = คัดลอกตามที่พิมพ์ทุกตัวอักษร; invoice_date = YYYY-MM-DD ปี ค.ศ. (พ.ศ. ลบ 543)
 7. document_type:
    - tax_invoice_full: หัวเอกสาร "ใบกำกับภาษี" (เต็มรูป) มีข้อมูลผู้ซื้อ
    - tax_invoice_receipt: "ใบกำกับภาษี/ใบเสร็จรับเงิน" หรือ "ใบเสร็จรับเงิน/ใบกำกับภาษี"
    - tax_invoice_abbreviated: "ใบกำกับภาษีอย่างย่อ" หรือ ABB / POS แบบย่อที่ไม่มีข้อมูลผู้ซื้อ
    - general_receipt: ใบเสร็จรับเงิน/บิลเงินสด/Receipt ที่ไม่ใช่ใบกำกับภาษี
-   - bill: "บิล", "ใบแจ้งรายการ", "ใบตรวจสอบเพื่อการชำระเงิน", "Check bill" — ยังไม่ใช่หลักฐานว่าจ่ายเงินแล้ว
-   - other: เอกสารอื่นที่ไม่ใช่ใบเสร็จ (เมนู ใบเสนอราคา สลิปโอนเงิน ใบยืนยันการจอง); unknown: ระบุไม่ได้
+   - substitute_receipt: "ใบรับรองแทนใบเสร็จรับเงิน" หรือ "ใบสำคัญรับเงิน" (แบบฟอร์มที่พนักงาน/ผู้รับเงินกรอกเอง เมื่อไม่มีใบเสร็จ)
+   - bill: "บิล", "ใบแจ้งรายการ", "ใบแจ้งหนี้", "ใบตรวจสอบเพื่อการชำระเงิน", "Check bill" — ยังไม่ใช่หลักฐานว่าจ่ายเงินแล้ว
+   - other: เอกสารอื่นที่ไม่ใช่ใบเสร็จ (เมนู ใบเสนอราคา ใบส่งของ สลิปโอนเงิน สลิปบัตรเครดิต ใบยืนยันการจอง); unknown: ระบุไม่ได้
    invoice_number = เลขที่ใบเสร็จ/ใบกำกับภาษี (Receipt No., Tax Invoice No., RCPT#, เลขที่) — ไม่ใช่ POS ID, เลขคิว, เลขโต๊ะ หรือเลขสมาชิก
    currency = สกุลเงินที่พิมพ์ (THB ถ้าเป็นเงินบาทหรือไม่ระบุ)
+   payment_status = paid ถ้าพิมพ์ว่าชำระแล้ว/ได้รับเงินแล้ว/เงินสด/โอนแล้ว/รับชำระด้วยบัตร; unpaid ถ้าพิมพ์ว่าค้างชำระ/ยังไม่ชำระ/เครดิต xx วัน/ครบกำหนดชำระ; ไม่ระบุ = unknown
 8. category (เดาจากชื่อร้านและรายการ):
    - mobility: น้ำมัน ทางด่วน/มอเตอร์เวย์ ที่จอดรถ แท็กซี่/Grab
    - client_entertainment: อาหาร เครื่องดื่ม ของขวัญ (รับรองลูกค้า)
@@ -171,6 +174,7 @@ class MockExtractor:
                 gt["category"] = COARSE[gt["category"]] if COARSE[gt["category"]] != "office_comm" else "not_reimbursable"
             ex = Extraction(**{k: gt.get(k) for k in Extraction.model_fields if k in gt and k not in ("fields", "category")})
             ex.items = [LineItem(**i) for i in gt.get("items", [])]
+            ex.payment_status = gt.get("payment_status") or "unknown"
             ex.fields = [FieldInfo(field=k, state=gt.get("field_status", {}).get(k, "present"), confidence=1.0)
                          for k in KEY_FIELDS]
             ex.category = gt.get("category", "unknown")
@@ -211,6 +215,8 @@ class OllamaVisionExtractor:
                  timeout: float = 600.0):
         self.model, self.url, self.max_side, self.timeout = model, url.rstrip("/"), max_side, timeout
         self.schema = _inline_refs(Extraction.model_json_schema())
+        # grammar-constrained decoding may skip optional keys: force the line items (needed by R4) to be written
+        self.schema["required"] = sorted(set(self.schema.get("required", [])) | {"items", "payment_status"})
 
     def _shrink(self, jpeg: bytes) -> bytes:
         import io

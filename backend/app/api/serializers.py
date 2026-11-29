@@ -5,12 +5,21 @@ from typing import Any
 
 from ..core.db import Receipt, User
 from ..pipeline.learned import FINE_TH
-from ..pipeline.rules import CATEGORY_LABELS
+from ..pipeline.expense import vat_status
+from ..pipeline.rules import CATEGORY_LABELS, RuleResult
 from ..pipeline.schema import KEY_FIELDS
 from ..services import STATUS_TH
 
 RULE_ORDER = {c: i for i, c in enumerate(["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "S1",
-                                         "R1", "R2", "R3", "R4", "R5", "R6", "R7", "C1"])}
+                                         "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"])}
+VAT_REMINDER = "ขอคืน VAT ได้ — ส่งต้นฉบับใบกำกับภาษีให้ฝ่ายบัญชีเก็บไว้"
+
+
+def vat_status_of(r: Receipt) -> str | None:
+    """Computed from the CURRENT validations (so edits and category changes are reflected)."""
+    if not any(v.rule_code.startswith("R") for v in r.validations):
+        return None
+    return vat_status([RuleResult(v.rule_code, v.rule_name, v.status, v.message) for v in r.validations])
 
 
 def iso(dt) -> str | None:
@@ -39,7 +48,8 @@ def receipt_summary(r: Receipt) -> dict[str, Any]:
         "is_mock": r.is_mock,
         "fail_count": sum(1 for v in r.validations if v.status == "FAIL" and v.rule_code[:1] in "ES"),
         "review_count": sum(1 for v in r.validations if v.status == "REVIEW" and v.rule_code[:1] in "ES"),
-        "vat_claimable": bool((ed.ai_values or {}).get("vat_claimable")) if ed else False,
+        "vat_status": vat_status_of(r),
+        "vat_claimable": vat_status_of(r) == "PASS",
         "fine_category": ((ed.ai_values or {}).get("fine_category") or {}).get("category") if ed else None,
         "fine_category_label": FINE_TH.get(((ed.ai_values or {}).get("fine_category") or {}).get("category") or "", None) if ed else None,
     }
@@ -60,6 +70,7 @@ def receipt_detail(r: Receipt) -> dict[str, Any]:
         "fields": fields, "items": (ed.items if ed else []) or [], "raw_text": ed.raw_text if ed else None,
         "category_confidence": r.category_confidence, "category_reason": r.category_reason,
         "category_source": r.category_source,
+        "vat_reminder": VAT_REMINDER if vat_status_of(r) == "PASS" else None,
         "client_name": r.client_name, "client_company": r.client_company, "note": r.note,
         "quality": r.quality or {}, "error": r.error,
         "provider": r.provider, "model": r.model, "latency_ms": r.latency_ms,

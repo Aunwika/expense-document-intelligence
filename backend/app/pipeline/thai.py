@@ -34,7 +34,8 @@ def make_valid_tax_id(prefix12: str) -> str:
 
 _NAME_NOISE = [
     "บริษัท", "บจก.", "บจก", "จำกัด", "(มหาชน)", "มหาชน", "ห้างหุ้นส่วนจำกัด", "หจก.", "หจก",
-    "สำนักงานใหญ่", "สาขา", "co.,ltd.", "co., ltd.", "co.,ltd", "company limited", "limited", "ltd", "public",
+    "สำนักงานใหญ่", "สาขา", "(head office)", "head office", "headquarters",
+    "co.,ltd.", "co., ltd.", "co.,ltd", "company limited", "limited", "ltd", "public",
 ]
 
 
