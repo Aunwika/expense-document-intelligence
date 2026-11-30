@@ -5,7 +5,7 @@
 > โครงงานวิชา Document Intelligence (ชื่อโครงงาน: Expense Document Intelligence)
 
 - 🌐 **ภาพรวมของระบบ:** https://aunwika.github.io/expense-document-intelligence/
-- 📘 **Application:** https://aunwika.github.io/expense-document-intelligence/guide.html
+- 📘 **คู่มือ Application:** https://aunwika.github.io/expense-document-intelligence/guide.html
 
 พนักงานขายถ่ายรูปใบเสร็จ → ระบบตรวจคุณภาพภาพ → **AI บนเครื่องอ่านข้อมูล** → **กฎที่เป็นโค้ดตัดสิน** → **ฝ่ายบัญชีอนุมัติ**
 ระบบตอบ 2 คำถามแยกกัน: **"เบิกค่าใช้จ่ายได้ไหม"** และ **"บริษัทขอคืนภาษีซื้อ (VAT) ได้ไหม"** · ใช้งบ **0 บาท** (AI รันบนเครื่องด้วย Ollama รูปใบเสร็จไม่ออกนอกเครื่อง)
@@ -14,7 +14,7 @@
 |---|---|
 | 🎬 วิดีโอนำเสนอ | _(ใส่ลิงก์ YouTube)_ |
 | 🌐 ภาพรวมของระบบ | https://aunwika.github.io/expense-document-intelligence/ |
-| 📘 Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
+| 📘 คู่มือ Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
 | 👥 สมาชิก | _(ใส่ชื่อสมาชิก)_ |
 | 🏢 Domain | การเบิกค่าใช้จ่ายของทีมขาย / ฝ่ายบัญชีบริษัท |
 
