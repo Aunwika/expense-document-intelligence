@@ -32,3 +32,11 @@ def test_search_by_employee_name_and_new_sorts(client):
     # status filter accepts a comma-separated list (used by the review queue)
     q = client.get("/api/receipts", headers=acc, params={"status": "SUBMITTED,REVIEWING"}).json()
     assert q["total"] == len(ids) and {a, b} >= set(ids)
+
+
+def test_confirming_suggested_category_counts_as_a_choice(client):
+    emp = login(client, "somying")
+    r = upload(client, emp, sample("D001_valid")).json()["receipt"]
+    assert r["category_source"] == "ai" and r["category"]
+    after = client.patch(f"/api/receipts/{r['id']}", headers=emp, json={"category": r["category"]}).json()
+    assert after["category"] == r["category"] and after["category_source"] == "employee"

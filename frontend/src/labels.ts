@@ -56,7 +56,7 @@ export const checkAdvice = (code: string, status: string) =>
 
 /** Wording only: the product screens say "ระบบ", never "AI". The check outcome and numbers are never changed. */
 export const plain = (t?: string | null) =>
-  (t ?? "").replace(/(^|[\s(])[ERSC]\d(?=\s)\s?/g, "$1").replace(/AI\s*แจ้ง/g, "ระบบแจ้ง").replace(/AI\s*อ่าน/g, "ระบบอ่าน").replace(/\bAI\b/g, "ระบบ")
+  (t ?? "").replace(/(^|[\s(])[ERSC]\d(?=\s)\s?/g, "$1").replace(/ประมวลผลด้วย\s*AI/g, "ประมวลผลเอกสาร").replace(/AI\s*แจ้ง/g, "ระบบแจ้ง").replace(/AI\s*อ่าน/g, "ระบบอ่าน").replace(/\bAI\b/g, "ระบบ")
     .replace(/โปรดเลือกหมวดเอง/g, "กรุณาเลือกหมวดค่าใช้จ่ายด้วยตนเอง").replace(/โปรดตรวจ/g, "กรุณาตรวจสอบ");
 
 export interface Grouped { fix: Validation[]; review: Validation[]; passed: Validation[]; vat: Validation[] }

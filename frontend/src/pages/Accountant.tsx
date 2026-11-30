@@ -196,7 +196,7 @@ export function AccountantDashboard() {
                     <span>{x.label}</span>
                     <span className="num"><b>{x.value}</b> ฉบับ <span className="faint small">· {aiTotal ? Math.round((x.value / aiTotal) * 100) : 0}%</span></span>
                   </div>
-                  <div className="bar-track"><div className="bar-fill" style={{ width: `${aiTotal ? (x.value / aiTotal) * 100 : 0}%`, background: x.color }} /></div>
+                  <div className="bar-track"><div className="bar-fill" style={{ width: `${aiTotal ? (x.value / aiTotal) * 100 : 0}%`, background: x.color, minWidth: x.value ? undefined : 0 }} /></div>
                 </div>
               ))}
             </div>

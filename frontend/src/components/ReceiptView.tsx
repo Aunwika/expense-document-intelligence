@@ -9,7 +9,7 @@ import {
 } from "../api";
 import { useAuth } from "../auth";
 import {
-  actionLabel, CATEGORY_LOW_CONF, checkAdvice, checkField, checkTitle, groupChecks, plain, STATUS_HINT_EMPLOYEE,
+  actionLabel, CATEGORY_LOW_CONF, checkAdvice, checkField, checkTitle, groupChecks, plain, RESULT_LABEL, STATUS_HINT_EMPLOYEE,
 } from "../labels";
 import DocImage from "./DocImage";
 import { ConfirmModal, Loading, ResultBadge, StatusBadge, useToast } from "./ui";
@@ -340,12 +340,28 @@ export function Timeline({ r }: { r: ReceiptDetail }) {
   );
 }
 
+const SOURCE_TH: Record<string, string> = { ai: "ระบบ", employee: "พนักงาน", accountant: "ฝ่ายบัญชี" };
+const HIDDEN_KEYS = new Set(["provider", "is_mock", "model", "receipt_id", "id"]);
+function fmtVal(k: string, v: any): string {
+  if (v === null || v === undefined || v === "") return "ไม่มีค่า";
+  if (k === "status") return STATUS_TH[v] ?? String(v);
+  if (k === "category") return CATEGORIES[v] ?? String(v);
+  if (k === "category_source") return SOURCE_TH[v] ?? String(v);
+  if (k === "ai_status") return RESULT_LABEL[v] ?? String(v);
+  if (k === "document_type") return DOC_TYPES[v] ?? String(v);
+  if (k === "payment_status") return PAYMENT_STATUS[v] ?? String(v);
+  return String(v);
+}
+const KEY_TH: Record<string, string> = {
+  file: "ไฟล์", status: "สถานะ", category: "หมวดค่าใช้จ่าย", category_source: "ผู้เลือกหมวด", ai_status: "ผลการตรวจสอบ",
+  client_name: "ชื่อลูกค้า", client_company: "บริษัทลูกค้า", note: "หมายเหตุ", ...FIELD_LABELS,
+};
 function changeText(a: any) {
   const o = a.old ?? {}, n = a.new ?? {};
-  if (typeof n !== "object" || typeof o !== "object") return a.note ?? "";
-  const keys = Object.keys(n);
-  if (!keys.length) return a.note ?? "";
-  return keys.map((k) => `${FIELD_LABELS[k] ?? k}: ${o[k] ?? "ไม่มีค่า"} → ${n[k] ?? "ไม่มีค่า"}`).join(" · ");
+  if (typeof n !== "object" || typeof o !== "object") return plain(a.note ?? "");
+  const parts = Object.keys(n).filter((k) => !HIDDEN_KEYS.has(k) && fmtVal(k, o[k]) !== fmtVal(k, n[k])).map((k) =>
+    a.action === "upload" ? `${KEY_TH[k] ?? k}: ${fmtVal(k, n[k])}` : `${KEY_TH[k] ?? k}: ${fmtVal(k, o[k])} → ${fmtVal(k, n[k])}`);
+  return parts.join(" · ") || plain(a.note ?? "");
 }
 
 function Comments({ r, onSaved }: { r: ReceiptDetail; onSaved: (x: ReceiptDetail) => void }) {
@@ -401,7 +417,7 @@ export default function ReceiptView({ r, setR, actions }: { r: ReceiptDetail; se
   const [audit, setAudit] = useState<any[] | null>(null);
   const editable = isAcc ? ["SUBMITTED", "REVIEWING"].includes(r.status) : ["DRAFT", "NEED_CORRECTION"].includes(r.status);
   useEffect(() => { if (isAcc && tab === "history") api(`/api/receipts/${r.id}/audit`).then(setAudit).catch(() => setAudit([])); }, [tab, r, isAcc]);
-  const lastNote = [...r.history].reverse().find((h) => ["NEED_CORRECTION", "REJECTED"].includes(h.to) && h.note);
+  const lastNote = ["NEED_CORRECTION", "REJECTED"].includes(r.status) ? [...r.history].reverse().find((h) => h.to === r.status && h.note) : undefined;
   const hint = !isAcc ? STATUS_HINT_EMPLOYEE[r.status] : undefined;
   return (
     <div className="page">
@@ -421,7 +437,7 @@ export default function ReceiptView({ r, setR, actions }: { r: ReceiptDetail; se
         </div>
       </div>
       {hint && !lastNote && <div className="alert info"><AlertCircle size={18} />{hint}</div>}
-      {lastNote && r.status !== "APPROVED" && (
+      {lastNote && (
         <div className={`alert ${r.status === "REJECTED" ? "error" : "warn"}`}><AlertCircle size={18} />
           <div><b>{r.status === "REJECTED" ? "เหตุผลที่ไม่อนุมัติ" : "สิ่งที่ฝ่ายบัญชีขอให้แก้ไข"}:</b> {lastNote.note}
             {!isAcc && r.status === "NEED_CORRECTION" && <div className="small" style={{ marginTop: 4 }}>แก้ไขข้อมูลตามที่ระบุ แล้วกด “ส่งเอกสาร” อีกครั้ง</div>}</div></div>

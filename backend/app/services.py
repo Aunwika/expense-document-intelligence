@@ -243,6 +243,10 @@ def apply_edits(db: Session, r: Receipt, user: User, fields: dict[str, Any], met
             setattr(r, k, meta[k] or None)
             if k == "category":
                 r.category_source = user.role
+        elif k == "category" and meta.get(k) and r.category_source == "ai":
+            # a person confirming the category the system suggested is still a human choice
+            changes_old["category_source"], changes_new["category_source"] = "ai", user.role
+            r.category_source = user.role
     if changes_new:
         audit(db, user, "edit_fields", "receipt", r.id, changes_old, changes_new)
     revalidate(db, r)

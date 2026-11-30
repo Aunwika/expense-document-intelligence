@@ -46,7 +46,7 @@ h3{font-size:1.25rem;margin:0 0 8px}
 .txt p{margin:0 0 12px;color:#2B4440}
 .txt ul,.txt ol{margin:0 0 12px;padding-left:22px}.txt li{margin:4px 0}
 .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F7FAF8;cursor:zoom-in;box-shadow:0 4px 14px rgba(18,48,43,.06)}
-.shots{display:grid;gap:14px}.shots.two{grid-template-columns:1fr 1fr}
+.shots{display:grid;gap:14px;align-items:start}.shots.two{grid-template-columns:1fr 1fr}
 figure{margin:0}figcaption{font-size:.86rem;color:var(--faint);margin-top:6px}
 .tip{background:var(--p5);border:1px solid var(--p1);border-radius:12px;padding:12px 16px;font-size:.95rem;margin:12px 0}
 .warn{background:var(--warnb);border:1px solid #F5D9A6;border-radius:12px;padding:12px 16px;font-size:.95rem;margin:12px 0;color:#6B3A05}
@@ -73,7 +73,8 @@ th{background:#F7FAF8;color:var(--muted);font-weight:600;font-size:.88rem}
 .feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .fc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
 .fc b{display:block;margin-bottom:4px}.fc p{margin:0;color:var(--muted);font-size:.94rem}
-.fc .k{font-size:.75rem;font-weight:600;color:var(--p7);background:var(--p5);border-radius:999px;padding:0 8px;display:inline-block;margin-bottom:8px}
+.fc .k{font-size:.75rem;font-weight:600;border-radius:999px;padding:0 10px;display:inline-block;margin-bottom:8px}
+.k.e{background:var(--blueb);color:var(--blue)}.k.s{background:var(--p5);color:var(--p7)}.k.a{background:var(--purb);color:var(--pur)}.k.all{background:var(--grayb);color:var(--gray)}
 details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
 summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:#2B4440}
 footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
@@ -172,8 +173,8 @@ footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
         <li><span class="b warn">ต้องตรวจสอบเพิ่มเติม</span> ระบบยืนยันบางข้อไม่ได้ ให้เทียบกับต้นฉบับ</li>
         <li><span class="b err">ไม่ผ่านการตรวจสอบ</span> มีข้อที่ต้องแก้ก่อนส่ง</li></ul>
       <p>ผลการตรวจแบ่ง 3 กลุ่ม <b>ต้องแก้ไข</b> → <b>ต้องตรวจสอบเพิ่มเติม</b> → <b>ผ่านการตรวจสอบ</b> (พับเก็บได้) ทุกปัญหามี <b>วิธีแก้ไข</b> และปุ่ม <b>ไปที่ช่องนี้</b> ที่พาไปยังช่องข้อมูลที่ต้องแก้</p></div>
-    <div class="shots"><figure><img class="shot" src="assets/guide/e06_detail_pass.jpg" alt="ผลตรวจผ่าน" loading="lazy"><figcaption>เอกสารที่ผ่านการตรวจสอบ</figcaption></figure>
-      <figure><img class="shot" src="assets/guide/e07_detail_fail.jpg" alt="ผลตรวจไม่ผ่าน" loading="lazy"><figcaption>เอกสารที่ไม่ผ่าน พร้อมวิธีแก้ไข</figcaption></figure></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e06a_detail_review.jpg" alt="ผลตรวจต้องตรวจสอบเพิ่มเติม" loading="lazy"><figcaption>ต้องตรวจสอบเพิ่มเติม: ระบบยังไม่มั่นใจหมวดค่าใช้จ่าย</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e07_detail_fail.jpg" alt="ผลตรวจไม่ผ่าน" loading="lazy"><figcaption>ไม่ผ่าน: ใบกำกับภาษีขายเชื่อที่ยังไม่ได้ชำระเงิน</figcaption></figure></div>
   </div>
 
   <div class="step">
@@ -183,8 +184,10 @@ footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
         <tr><td>หมวดค่าใช้จ่าย (5 หมวด)</td><td class="req">บังคับก่อนส่ง</td></tr>
         <tr><td>ชื่อลูกค้า / บริษัทลูกค้า</td><td class="req">บังคับเมื่อเลือก "ค่ารับรองลูกค้า/อาหาร"</td></tr>
         <tr><td>หมายเหตุเพิ่มเติม</td><td><span class="req">บังคับเมื่อเป็นใบรับรองแทนใบเสร็จ</span> <span class="opt">กรณีอื่นไม่บังคับ</span></td></tr></table></div>
-      <p style="margin-top:12px">กด <b>บันทึกหมวดและข้อมูลเพิ่มเติม</b> เมื่อกรอกเสร็จ</p></div>
-    <figure><img class="shot" src="assets/guide/e08_category.jpg" alt="เลือกหมวดค่าใช้จ่าย" loading="lazy"><figcaption>เลือก "ค่ารับรองลูกค้า/อาหาร" แล้วช่องชื่อลูกค้าจะปรากฏ</figcaption></figure>
+      <p style="margin-top:12px">กด <b>บันทึกหมวดและข้อมูลเพิ่มเติม</b> เมื่อกรอกเสร็จ ระบบจะตรวจเอกสารใหม่ทันที ตัวอย่างในภาพคือใบเสร็จค่าพิมพ์นามบัตรและโบรชัวร์ เมื่อเลือกหมวด "ค่าสื่อสาร/สำนักงาน/ส่งพัสดุ" ผลก็เปลี่ยนจาก "ต้องตรวจสอบเพิ่มเติม" เป็น "ผ่านการตรวจสอบ"</p>
+      <p>ถ้าเลือก <b>ค่ารับรองลูกค้า/อาหาร</b> จะมีช่อง <b>ชื่อลูกค้า</b> และ <b>บริษัทลูกค้า</b> เพิ่มขึ้นมาให้กรอก</p></div>
+    <div class="shots"><figure><img class="shot" src="assets/guide/e08_category.jpg" alt="เลือกหมวดค่าใช้จ่าย" loading="lazy"><figcaption>เลือกหมวดแล้วกดบันทึก ป้ายเปลี่ยนเป็น "บันทึกแล้ว"</figcaption></figure>
+      <figure><img class="shot" src="assets/guide/e06_detail_pass.jpg" alt="ผลตรวจผ่าน" loading="lazy"><figcaption>ระบบตรวจใหม่ทันที ผลเปลี่ยนเป็น "ผ่านการตรวจสอบ"</figcaption></figure></div>
   </div>
 
   <div class="step rev">
@@ -201,7 +204,7 @@ footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
     <div class="txt"><span class="num">7</span><h3>ส่งเอกสารให้ฝ่ายบัญชี</h3>
       <p>กดปุ่ม <b>ส่งเอกสาร</b> มุมขวาบน แล้วยืนยัน เมื่อส่งแล้วจะแก้ไขหรือลบไม่ได้ จนกว่าฝ่ายบัญชีจะส่งกลับ</p>
       <p><b>ถ้ายังส่งไม่ได้</b> ระบบจะบอกครบทุกข้อว่าต้องแก้อะไร เช่น</p>
-      <ul><li>มีข้อที่ <span class="b err">ไม่ผ่านการตรวจสอบ</span> เช่น เป็นบิลที่ยังไม่ได้จ่ายเงิน</li><li>ยังไม่เลือกหมวดค่าใช้จ่าย</li><li>เลือกค่ารับรองลูกค้า แต่ยังไม่กรอกชื่อลูกค้า</li></ul>
+      <ul><li>มีข้อที่ <span class="b err">ไม่ผ่านการตรวจสอบ</span> เช่น ใบกำกับภาษีขายเชื่อที่ยังไม่ได้ชำระเงิน (ยังไม่ใช่หลักฐานว่าจ่ายเงินแล้ว)</li><li>ยังไม่เลือกหมวดค่าใช้จ่าย</li><li>เลือกค่ารับรองลูกค้า แต่ยังไม่กรอกชื่อลูกค้า</li></ul>
       <p>ถ้าเอกสารยังเป็นฉบับร่าง กด <b>ลบและอัปโหลดใหม่</b> เพื่อเริ่มใหม่ได้</p></div>
     <div class="shots"><figure><img class="shot" src="assets/guide/e10_submit_confirm.jpg" alt="ยืนยันการส่ง" loading="lazy"><figcaption>ยืนยันก่อนส่ง</figcaption></figure>
       <figure><img class="shot" src="assets/guide/e12_submit_blocked.jpg" alt="ส่งไม่ได้" loading="lazy"><figcaption>ระบบบอกเหตุผลที่ยังส่งไม่ได้</figcaption></figure></div>
@@ -345,41 +348,41 @@ footer{padding:48px 0;color:var(--muted);font-size:.92rem;text-align:center}
       <tr><td><span class="b err">ไม่อนุมัติ</span></td><td>ปิดเรื่อง ไม่อนุมัติการเบิก</td></tr></table></div>
     <div class="tbl"><table><tr><th>ผลการตรวจสอบ</th><th>ความหมาย</th></tr>
       <tr><td><span class="b ok">ผ่านการตรวจสอบ</span></td><td>ข้อมูลครบและสอดคล้องกันทุกข้อ</td></tr>
-      <tr><td><span class="b warn">ต้องตรวจสอบเพิ่มเติม</span></td><td>ระบบยืนยันบางข้อไม่ได้ เช่น อ่านวันที่ไม่ชัด ให้คนตรวจซ้ำ (ส่งได้)</td></tr>
-      <tr><td><span class="b err">ไม่ผ่านการตรวจสอบ</span></td><td>มีข้อที่ผิดเกณฑ์การเบิกแน่นอน เช่น บิลที่ยังไม่จ่าย ต้องแก้ก่อนส่ง</td></tr></table></div>
+      <tr><td><span class="b warn">ต้องตรวจสอบเพิ่มเติม</span></td><td>ระบบยืนยันบางข้อไม่ได้ เช่น ไม่มั่นใจหมวดค่าใช้จ่าย หรือไม่มีที่อยู่ร้าน ให้คนตรวจซ้ำ (ส่งได้)</td></tr>
+      <tr><td><span class="b err">ไม่ผ่านการตรวจสอบ</span></td><td>มีข้อที่ผิดเกณฑ์การเบิกแน่นอน เช่น เอกสารที่ยังไม่ได้ชำระเงิน ต้องแก้หรือขอเอกสารใหม่ก่อนส่ง</td></tr></table></div>
   </div>
 </div></section>
 
 <!-- ============================================================ features -->
 <section id="features"><div class="wrap">
   <h2>ฟีเจอร์ทั้งหมด</h2>
-  <p class="lead">สรุปความสามารถของระบบ แยกตามผู้ใช้</p>
+  <p class="lead">สรุปความสามารถของระบบ แยกตามผู้ใช้: <span class="b blue">พนักงาน</span> <span class="b ok">ระบบ</span> <span class="b pur">ฝ่ายบัญชี</span> <span class="b gray">ทุกคน</span></p>
   <div class="feat">
-    <div class="fc"><span class="k">พนักงาน</span><b>ส่งเอกสาร 3 ช่องทาง</b><p>กล้องมือถือ รูปภาพ หรือ PDF ลากวางได้ ไม่เกิน 10 MB</p></div>
-    <div class="fc"><span class="k">ระบบ</span><b>ตรวจคุณภาพภาพทันที</b><p>ภาพมืด เบลอ เล็กเกิน หรือแสงจ้า บอกให้ถ่ายใหม่พร้อมคำแนะนำ</p></div>
-    <div class="fc"><span class="k">ระบบ</span><b>อ่านข้อมูลจากเอกสาร</b><p>13 ช่อง พร้อมรายการสินค้าทุกบรรทัด ช่องที่ไม่มีจะแสดงว่า "ไม่พบข้อมูล" ไม่เดาค่า</p></div>
-    <div class="fc"><span class="k">ระบบ</span><b>ตรวจตามเกณฑ์การเบิก</b><p>หลักฐานการจ่าย ข้อมูลผู้ขาย เลขที่และวันที่ ยอดเงินและภาษี ผู้ซื้อ หมวด และเอกสารซ้ำ</p></div>
-    <div class="fc"><span class="k">ระบบ</span><b>ตรวจภาษีซื้อ (VAT)</b><p>บอกว่าบริษัทขอคืนภาษีซื้อได้หรือไม่ แยกจากการเบิก</p></div>
-    <div class="fc"><span class="k">ระบบ</span><b>ตรวจเอกสารซ้ำ</b><p>ไฟล์เดียวกัน เลขที่และยอดตรงกัน หรือภาพคล้ายกัน แจ้งพร้อมลิงก์รายการเดิม</p></div>
-    <div class="fc"><span class="k">พนักงาน</span><b>บอกวิธีแก้ไขทุกปัญหา</b><p>ปุ่ม "ไปที่ช่องนี้" พาไปยังช่องที่ต้องแก้</p></div>
-    <div class="fc"><span class="k">พนักงาน</span><b>แก้ข้อมูลแล้วตรวจใหม่ทันที</b><p>ระบบเก็บค่าเดิมไว้ และบอกว่าใครแก้</p></div>
-    <div class="fc"><span class="k">พนักงาน</span><b>หมวดค่าใช้จ่ายอัตโนมัติ</b><p>ระบบระบุให้ก่อน เลือกเองได้ แยกชัดระหว่างหมวดที่ระบบระบุ ที่เลือก และที่บันทึกแล้ว</p></div>
-    <div class="fc"><span class="k">พนักงาน</span><b>ติดตามสถานะ</b><p>หน้าหลักบอกสิ่งที่ต้องทำต่อ และหน้าเอกสารของฉันกรองตามสถานะได้</p></div>
-    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ภาพรวมพร้อมกราฟ</b><p>ยอดเบิกรายเดือน สถานะ ค่าใช้จ่ายตามหมวด และผลการตรวจ กรองได้ทุกมิติ</p></div>
-    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>คิวตรวจสอบเอกสาร</b><p>เรียงจากส่งมาก่อน บอกเหตุผลที่ต้องดู</p></div>
-    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ค้นหาและกรอง</b><p>เลขที่เอกสาร ร้านค้า ชื่อพนักงาน สถานะ หมวด วันที่ ผลตรวจ เรียงลำดับ 8 แบบ</p></div>
-    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>อนุมัติ / ส่งกลับ / ไม่อนุมัติ</b><p>บังคับเหตุผลตามกรณี พนักงานเห็นทันที</p></div>
-    <div class="fc"><span class="k">ฝ่ายบัญชี</span><b>ส่งออก 4 รูปแบบ</b><p>Excel · CSV · JSON · ZIP ภาพต้นฉบับ</p></div>
-    <div class="fc"><span class="k">ทุกคน</span><b>ประวัติและความคิดเห็น</b><p>ทุกเอกสารมีประวัติการดำเนินการครบ และคุยกันได้ในเอกสาร</p></div>
-    <div class="fc"><span class="k">ทุกคน</span><b>สิทธิ์ตามบทบาท</b><p>พนักงานเห็นเฉพาะของตัวเอง ฝ่ายบัญชีไม่เห็นฉบับร่าง ระบบไม่อนุมัติเอง</p></div>
-    <div class="fc"><span class="k">ทุกคน</span><b>ข้อมูลอยู่ในบริษัท</b><p>ประมวลผลบนเครื่องของบริษัท ไม่ส่งภาพใบเสร็จออกไปภายนอก ไม่มีค่าใช้จ่าย</p></div>
+    <div class="fc"><span class="k e">พนักงาน</span><b>ส่งเอกสาร 3 ช่องทาง</b><p>กล้องมือถือ รูปภาพ หรือ PDF ลากวางได้ ไม่เกิน 10 MB</p></div>
+    <div class="fc"><span class="k s">ระบบ</span><b>ตรวจคุณภาพภาพทันที</b><p>ภาพมืด เบลอ เล็กเกิน หรือแสงจ้า บอกให้ถ่ายใหม่พร้อมคำแนะนำ</p></div>
+    <div class="fc"><span class="k s">ระบบ</span><b>อ่านข้อมูลจากเอกสาร</b><p>13 ช่อง พร้อมรายการสินค้าทุกบรรทัด ช่องที่ไม่มีจะแสดงว่า "ไม่พบข้อมูล" ไม่เดาค่า</p></div>
+    <div class="fc"><span class="k s">ระบบ</span><b>ตรวจตามเกณฑ์การเบิก</b><p>หลักฐานการจ่าย ข้อมูลผู้ขาย เลขที่และวันที่ ยอดเงินและภาษี ผู้ซื้อ หมวด และเอกสารซ้ำ</p></div>
+    <div class="fc"><span class="k s">ระบบ</span><b>ตรวจภาษีซื้อ (VAT)</b><p>บอกว่าบริษัทขอคืนภาษีซื้อได้หรือไม่ แยกจากการเบิก</p></div>
+    <div class="fc"><span class="k s">ระบบ</span><b>ตรวจเอกสารซ้ำ</b><p>ไฟล์เดียวกัน เลขที่และยอดตรงกัน หรือภาพคล้ายกัน แจ้งพร้อมลิงก์รายการเดิม</p></div>
+    <div class="fc"><span class="k e">พนักงาน</span><b>บอกวิธีแก้ไขทุกปัญหา</b><p>ปุ่ม "ไปที่ช่องนี้" พาไปยังช่องที่ต้องแก้</p></div>
+    <div class="fc"><span class="k e">พนักงาน</span><b>แก้ข้อมูลแล้วตรวจใหม่ทันที</b><p>ระบบเก็บค่าเดิมไว้ และบอกว่าใครแก้</p></div>
+    <div class="fc"><span class="k e">พนักงาน</span><b>หมวดค่าใช้จ่ายอัตโนมัติ</b><p>ระบบระบุให้ก่อน เลือกเองได้ แยกชัดระหว่างหมวดที่ระบบระบุ ที่เลือก และที่บันทึกแล้ว</p></div>
+    <div class="fc"><span class="k e">พนักงาน</span><b>ติดตามสถานะ</b><p>หน้าหลักบอกสิ่งที่ต้องทำต่อ และหน้าเอกสารของฉันกรองตามสถานะได้</p></div>
+    <div class="fc"><span class="k a">ฝ่ายบัญชี</span><b>ภาพรวมพร้อมกราฟ</b><p>ยอดเบิกรายเดือน สถานะ ค่าใช้จ่ายตามหมวด และผลการตรวจ กรองได้ทุกมิติ</p></div>
+    <div class="fc"><span class="k a">ฝ่ายบัญชี</span><b>คิวตรวจสอบเอกสาร</b><p>เรียงจากส่งมาก่อน บอกเหตุผลที่ต้องดู</p></div>
+    <div class="fc"><span class="k a">ฝ่ายบัญชี</span><b>ค้นหาและกรอง</b><p>เลขที่เอกสาร ร้านค้า ชื่อพนักงาน สถานะ หมวด วันที่ ผลตรวจ เรียงลำดับ 8 แบบ</p></div>
+    <div class="fc"><span class="k a">ฝ่ายบัญชี</span><b>อนุมัติ / ส่งกลับ / ไม่อนุมัติ</b><p>บังคับเหตุผลตามกรณี พนักงานเห็นทันที</p></div>
+    <div class="fc"><span class="k a">ฝ่ายบัญชี</span><b>ส่งออก 4 รูปแบบ</b><p>Excel · CSV · JSON · ZIP ภาพต้นฉบับ</p></div>
+    <div class="fc"><span class="k all">ทุกคน</span><b>ประวัติและความคิดเห็น</b><p>ทุกเอกสารมีประวัติการดำเนินการครบ และคุยกันได้ในเอกสาร</p></div>
+    <div class="fc"><span class="k all">ทุกคน</span><b>สิทธิ์ตามบทบาท</b><p>พนักงานเห็นเฉพาะของตัวเอง ฝ่ายบัญชีไม่เห็นฉบับร่าง ระบบไม่อนุมัติเอง</p></div>
+    <div class="fc"><span class="k all">ทุกคน</span><b>ข้อมูลอยู่ในบริษัท</b><p>ประมวลผลบนเครื่องของบริษัท ไม่ส่งภาพใบเสร็จออกไปภายนอก ไม่มีค่าใช้จ่าย</p></div>
   </div>
 </div></section>
 
 <!-- ============================================================ faq -->
 <section id="faq"><div class="wrap">
   <h2>คำถามที่พบบ่อย</h2>
-  <p class="lead">&nbsp;</p>
+  
   <details><summary>ทำไมกดส่งเอกสารไม่ได้</summary><p>ระบบจะแสดงกล่องสีแดง "ยังส่งเอกสารไม่ได้" พร้อมรายการที่ต้องแก้ทั้งหมด ส่วนใหญ่เกิดจาก มีข้อที่ไม่ผ่านการตรวจสอบ ยังไม่เลือกหมวด หรือเลือกค่ารับรองลูกค้าแต่ยังไม่กรอกชื่อลูกค้า</p></details>
   <details><summary>"ต้องตรวจสอบเพิ่มเติม" ส่งได้ไหม</summary><p>ส่งได้ แต่ควรเทียบข้อมูลกับเอกสารต้นฉบับก่อน ถ้าระบบอ่านผิดให้แก้ให้ถูก ฝ่ายบัญชีจะตรวจข้อนั้นซ้ำ</p></details>
   <details><summary>ระบบอ่านข้อมูลผิด ทำอย่างไร</summary><p>แก้ค่าในช่อง "ข้อมูลจากเอกสาร" ให้ตรงกับต้นฉบับ แล้วกด "บันทึกและตรวจสอบอีกครั้ง" ระบบจะตรวจใหม่ทันที และเก็บค่าที่อ่านได้เดิมไว้ให้ฝ่ายบัญชีเห็น</p></details>
