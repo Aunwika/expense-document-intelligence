@@ -89,6 +89,40 @@ h2{{margin:8px 0 4px;font-size:24px}}.note{{color:#4F6661;font-size:16px;margin:
 </div>
 <div class="foot">InvoCheck · Receipt &amp; Tax Invoice Verification</div></div>"""
 
+def ic(paths, color="#0B7F60"):
+    return (f'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" '
+            f'stroke-linejoin="round">{paths}</svg>')
+
+INTRO = f"""<div class="p"><style>{CSS}
+.flow{{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch}}
+.nd{{background:#fff;border:1px solid #DAE5E0;border-radius:18px;padding:22px 18px 20px;text-align:center;position:relative;margin-right:34px}}
+.nd:last-child{{margin-right:0}}
+.nd:not(:last-child)::after{{content:"";position:absolute;right:-30px;top:50%;width:26px;height:26px;margin-top:-13px;background:
+ url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B7F60' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>") center/contain no-repeat}}
+.ico{{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin:0 auto 12px}}
+.nd b{{display:block;font-size:20px;margin-bottom:4px}}.nd small{{display:block;color:#4F6661;font-size:15.5px;line-height:1.5}}
+.who{{display:inline-block;margin-bottom:10px}}
+.qs{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}}
+.q{{background:#fff;border:1px solid #DAE5E0;border-radius:18px;padding:22px 26px}}
+.q .qh{{display:flex;align-items:center;gap:12px;margin-bottom:6px}}.q .qn{{width:34px;height:34px;border-radius:10px;background:#0B7F60;color:#fff;font-weight:700;display:grid;place-items:center}}
+.q h3{{margin:0;font-size:24px}}.q p{{margin:0 0 12px;color:#4F6661;font-size:16.5px}}.q .res{{display:flex;gap:10px;flex-wrap:wrap}}
+.free{{margin-top:22px;background:linear-gradient(90deg,#0A4F40,#0B7F60);color:#fff;border-radius:18px;padding:18px 28px;display:flex;align-items:center;gap:18px;font-size:19px}}
+.free .z{{font-size:34px;font-weight:700;line-height:1}}.free small{{opacity:.85;font-size:16px}}
+</style>
+<h1>InvoCheck ทำงานอย่างไร</h1><div class="sub">พนักงานถ่ายรูปใบเสร็จ → ระบบตรวจและอ่านให้ → กฎตัดสิน → ฝ่ายบัญชีอนุมัติ</div>
+<div class="flow">
+ <div class="nd"><span class="pill blue who">พนักงานขาย</span><div class="ico" style="background:#E6F0FA">{ic('<path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',"#2563A0")}</div><b>ถ่ายรูปใบเสร็จ</b><small>ถ่ายภาพ เลือกรูป หรืออัปโหลด PDF</small></div>
+ <div class="nd"><span class="pill teal who">ระบบ</span><div class="ico" style="background:#E7F5EF">{ic('<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')}</div><b>ตรวจคุณภาพภาพ</b><small>ภาพมืด เบลอ หรือเล็กเกินไป จะให้ถ่ายใหม่ทันที</small></div>
+ <div class="nd"><span class="pill teal who">AI บนเครื่อง</span><div class="ico" style="background:#E7F5EF">{ic('<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>')}</div><b>อ่านข้อมูล</b><small>แปลงภาพเป็นข้อมูล ผู้ขาย วันที่ ยอดเงิน ภาษี รายการสินค้า</small></div>
+ <div class="nd"><span class="pill teal who">กฎที่เป็นโค้ด</span><div class="ico" style="background:#E7F5EF">{ic('<path d="M12 3v18M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/><path d="M8 21h8"/>')}</div><b>ตัดสิน</b><small>ตรวจตามเกณฑ์บัญชีและภาษี บอกเหตุผลเป็นภาษาไทย</small></div>
+ <div class="nd"><span class="pill pur who">ฝ่ายบัญชี</span><div class="ico" style="background:#EFEBFC">{ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m9 8 2 2 4-4" stroke-width="1.8"/>',"#5A48B8")}</div><b>อนุมัติ</b><small>อนุมัติ ส่งกลับให้แก้ หรือไม่อนุมัติ พร้อมเหตุผล</small></div>
+</div>
+<div class="qs">
+ <div class="q"><div class="qh"><span class="qn">1</span><h3>เบิกค่าใช้จ่ายได้ไหม</h3></div><p>ตรวจว่าเอกสารเป็นหลักฐานการจ่ายเงินที่ใช้เบิกได้จริง</p><div class="res"><span class="pill ok">ผ่านการตรวจสอบ</span><span class="pill warn">ต้องตรวจสอบเพิ่มเติม</span><span class="pill err">ไม่ผ่านการตรวจสอบ</span></div></div>
+ <div class="q"><div class="qh"><span class="qn">2</span><h3>บริษัทขอคืนภาษีซื้อ (VAT) ได้ไหม</h3></div><p>ตรวจว่าเป็นใบกำกับภาษีเต็มรูปในนามบริษัท และไม่ใช่ภาษีซื้อต้องห้าม</p><div class="res"><span class="pill ok">ขอคืนได้</span><span class="pill warn">ต้องตรวจก่อน</span><span class="pill err">ขอคืนไม่ได้</span></div></div>
+</div>
+<div class="free"><span class="z">0 บาท</span><div><b>ใช้งบประมาณ 0 บาท</b><br><small>AI รันบนเครื่องด้วย Ollama · รูปใบเสร็จและเลขผู้เสียภาษีไม่ออกนอกเครื่อง</small></div></div>
+<div class="foot">InvoCheck · Receipt &amp; Tax Invoice Verification</div></div>"""
 def bar(label_a, a, label_b, b, unit="%", good_low=False, max_v=100):
     ca, cb = ("#B02A1E", "#0B7F60")
     return (f'<div style="margin:4px 0"><div style="display:flex;justify-content:space-between;font-size:14.5px;color:#4F6661"><span>{label_a}</span><b style="color:{ca}">{a}{unit}</b></div>'
@@ -117,7 +151,7 @@ def main() -> None:
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=1.5)
-        for name, html in (("a2_01_overview", FLOW), ("a2_02_rules", RULES), ("a2_03_why_not_simpler", WHY)):
+        for name, html in (("intro_flow", INTRO), ("a2_01_overview", FLOW), ("a2_02_rules", RULES), ("a2_03_why_not_simpler", WHY)):
             pg.set_content('<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">' + html)
             pg.wait_for_timeout(1500)
             pg.locator(".p").screenshot(path=str(OUT / f"{name}.png"))
