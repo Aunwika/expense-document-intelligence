@@ -2,7 +2,7 @@
 
 # InvoCheck — ระบบตรวจใบเสร็จและใบกำกับภาษีสำหรับเบิกค่าใช้จ่าย
 
-> โครงงานวิชา Document Intelligence (ชื่อโครงงาน: Expense Document Intelligence)
+> วิชา DS660 Special Topics in Data Science
 
 - 🌐 **ภาพรวมของระบบ:** https://aunwika.github.io/expense-document-intelligence/
 - 📘 **คู่มือ Application:** https://aunwika.github.io/expense-document-intelligence/guide.html
