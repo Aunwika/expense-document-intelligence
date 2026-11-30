@@ -4,7 +4,7 @@
 
 > โครงงานวิชา Document Intelligence (ชื่อโครงงาน: Expense Document Intelligence)
 
-- 🌐 **หน้าโชว์ผลงาน:** https://aunwika.github.io/expense-document-intelligence/
+- 🌐 **ภาพรวมของระบบ:** https://aunwika.github.io/expense-document-intelligence/
 - 📘 **คู่มือการใช้งาน Application:** https://aunwika.github.io/expense-document-intelligence/guide.html
 
 พนักงานขายถ่ายรูปใบเสร็จ → ระบบตรวจคุณภาพภาพ → **AI บนเครื่องอ่านข้อมูล** → **กฎที่เป็นโค้ดตัดสิน** → **ฝ่ายบัญชีอนุมัติ**
