@@ -122,10 +122,29 @@
 | พนักงานขาย (`somying`) | ฝ่ายบัญชี (`account`) |
 |---|---|
 | ถ่ายหรืออัปโหลดรูปหรือ PDF ภาพเสียได้คำแนะนำทันที | แดชบอร์ดรายการรอตรวจ |
-| เห็นค่าที่ AI อ่าน ความมั่นใจรายช่อง และผลกฎแยก "เบิกได้ไหม" กับ "ขอคืน VAT ได้ไหม" | อนุมัติ / ส่งกลับให้แก้ / ไม่อนุมัติ พร้อมเหตุผล |
-| แก้ค่าที่อ่านผิด แล้วระบบตรวจกฎใหม่ทันที | ดู audit log: ใครแก้อะไร ค่าเดิมที่ AI อ่าน |
+| เห็นค่าที่ระบบอ่านได้ และผลการตรวจแยก "เบิกได้ไหม" กับ "ขอคืน VAT ได้ไหม" พร้อมวิธีแก้ไขทุกปัญหา | อนุมัติ / ส่งกลับให้แก้ / ไม่อนุมัติ พร้อมเหตุผล |
+| แก้ค่าที่อ่านผิด แล้วระบบตรวจกฎใหม่ทันที | ดูประวัติการดำเนินการ: ใครแก้อะไร ค่าเดิมที่ระบบอ่านได้ |
 | เลือกหมวดและกรอกข้อมูลลูกค้า แล้วส่งเบิก | Export Excel / CSV / JSON / รูปทั้งหมด (zip) |
-| ติดตามสถานะ และคุยผ่านคอมเมนต์ | ตั้งค่าข้อมูลบริษัทและหมวดค่าใช้จ่าย |
+| ติดตามสถานะ และคุยผ่านคอมเมนต์ | ตั้งค่าข้อมูลบริษัทและรหัสบัญชี (GL Code) |
+
+### ตัวอย่างหน้าจอของ Application
+
+📘 **คู่มือการใช้งาน Application ฉบับเต็ม (ภาพหน้าจอทุกขั้นตอน ทั้งพนักงาน ฝ่ายบัญชี และมือถือ):** https://aunwika.github.io/expense-document-intelligence/guide.html
+
+ภาพด้านล่างใช้ใบเสร็จสมมติและข้อมูลตัวอย่างทั้งหมด
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/guide/e02_home.jpg" alt="หน้าหลักของพนักงาน"><br><sub><b>พนักงาน · หน้าหลัก</b> สถานะเอกสารและสิ่งที่ต้องทำต่อ</sub></td>
+<td width="50%"><img src="docs/assets/guide/a01_dashboard.jpg" alt="ภาพรวมของฝ่ายบัญชี"><br><sub><b>ฝ่ายบัญชี · ภาพรวม</b> รายการที่ต้องดำเนินการและกราฟค่าใช้จ่าย</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/guide/e07_detail_fail.jpg" alt="ผลการตรวจสอบพร้อมวิธีแก้ไข"><br><sub><b>ผลการตรวจสอบ</b> บอกปัญหา เหตุผล และวิธีแก้ไขเป็นภาษาไทย</sub></td>
+<td width="50%"><img src="docs/assets/guide/a05_detail.jpg" alt="ฝ่ายบัญชีตรวจเอกสาร"><br><sub><b>ฝ่ายบัญชี · ตรวจเอกสาร</b> ดูภาพต้นฉบับคู่กับผลตรวจ แล้วอนุมัติหรือส่งกลับ</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/assets/design/mobile_overview.jpg" alt="หน้าจอบนมือถือ" width="900"><br><sub><b>ใช้งานบนมือถือได้ครบ</b> หน้าหลัก · ผลการตรวจสอบ · ภาพรวมฝ่ายบัญชี · ตรวจเอกสาร</sub></p>
 
 **เทคโนโลยี (ฟรีทั้งหมด):**
 - FastAPI + SQLAlchemy + SQLite
@@ -133,7 +152,7 @@
 - Ollama (qwen3.5:4b)
 - OpenCV
 - scikit-learn (ใช้ตอนฝึกเท่านั้น)
-- เทสต์อัตโนมัติ 68 ข้อ (`pytest`) รวม 14 สถานการณ์จริงของทีมขาย (`test_rules_scenarios.py`)
+- เทสต์อัตโนมัติ 70 ข้อ (`pytest`) รวม 14 สถานการณ์จริงของทีมขาย (`test_rules_scenarios.py`)
 
 **ติดตั้งและรัน**
 
@@ -164,10 +183,11 @@ cd backend && ../.venv/bin/uvicorn app.main:app --port 8000      # → http://12
 
 ```
 backend/app/pipeline/  quality.py ตรวจภาพ · extractors.py AI อ่าน · learned.py โมเดลที่ฝึก
-                       expense.py กฎ E1–E8 · rules.py กฎ R1–R7 · duplicates.py ตรวจซ้ำ · run.py ประกอบทุกขั้น
+                       expense.py กฎ E1–E8 · rules.py กฎ R1–R8 · duplicates.py ตรวจซ้ำ · run.py ประกอบทุกขั้น
 backend/app/models/    quality_gate.json · expense_category.json (โมเดลที่ฝึกแล้ว)
-backend/tests/         เทสต์ 68 ข้อ (รวม test_rules_scenarios.py)
+backend/tests/         เทสต์ 70 ข้อ (รวม test_rules_scenarios.py)
 frontend/              React + TypeScript (หน้าพนักงาน / ฝ่ายบัญชี)
+brand/                 โลโก้ InvoCheck
 dataset/real/          augment.py · public_images/ · labels_public.jsonl · private/ (ไม่ขึ้น git)
 eval/                  train_quality.py · train_category.py · check_expense_rules.py · run_real_eval.py · cost_projection.py
 demo/                  ภาพเดโม + make_tax_invoice.py
