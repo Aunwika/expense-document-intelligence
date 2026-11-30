@@ -418,7 +418,8 @@ export default function ReceiptView({ r, setR, actions }: { r: ReceiptDetail; se
   const editable = isAcc ? ["SUBMITTED", "REVIEWING"].includes(r.status) : ["DRAFT", "NEED_CORRECTION"].includes(r.status);
   useEffect(() => { if (isAcc && tab === "history") api(`/api/receipts/${r.id}/audit`).then(setAudit).catch(() => setAudit([])); }, [tab, r, isAcc]);
   const lastNote = ["NEED_CORRECTION", "REJECTED"].includes(r.status) ? [...r.history].reverse().find((h) => h.to === r.status && h.note) : undefined;
-  const hint = !isAcc ? STATUS_HINT_EMPLOYEE[r.status] : undefined;
+  // One message per situation: drafts are explained by the result banner below, and "approved" has its own banner
+  const hint = !isAcc && !["DRAFT", "APPROVED"].includes(r.status) ? STATUS_HINT_EMPLOYEE[r.status] : undefined;
   return (
     <div className="page">
       <div>
