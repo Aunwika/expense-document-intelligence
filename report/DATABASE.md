@@ -32,7 +32,7 @@ erDiagram
 | receipts | สถานะ · ผล AI · หมวด · ข้อมูลลูกค้า · provider/model/tokens/cost/latency · duplicate_of |
 | receipt_images | ไฟล์ต้นฉบับ + preview · sha256 · pHash |
 | extracted_data | ค่าปัจจุบันทุกฟิลด์ · `ai_values` (ค่าที่ AI อ่านเดิม) · `field_status` · `confidence` · `edited_fields` · raw text |
-| validation_results | ผล R1–R7 / C1 / S1 พร้อมเหตุผล |
+| validation_results | ผล R1–R8 / C1 / S1 พร้อมเหตุผล |
 | approval_records | การตัดสินของฝ่ายบัญชี + เหตุผล |
 | comments | ความคิดเห็นสองฝ่าย |
 | status_history | Timeline: จาก → ไป · ผู้ทำ · เวลา · หมายเหตุ |

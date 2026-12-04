@@ -1,4 +1,4 @@
-"""Evaluate the whole system on the REAL receipts that were never used for training or tuning (test split).
+"""Evaluate the whole system on the REAL receipts that were never used for training the models (test split). Note: the rules were adjusted after trying this set, so re-measure on new receipts.
 
     .venv/bin/python eval/run_real_eval.py            # resumes if interrupted
     .venv/bin/python eval/run_real_eval.py --report   # only rebuild the report from saved predictions
@@ -138,7 +138,7 @@ def report() -> None:
     m["rules_stopping_good_receipts"] = dict(blame.most_common())
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "metrics.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), encoding="utf-8")
-    L = ["# Evaluation on real receipts (test split — never used for training or tuning)", "",
+    L = ["# Evaluation on real receipts (test split — never used to train the models; rules were adjusted after trying this set)", "",
          f"{m['n_documents']} photos from {m['n_receipts']} real receipts · local AI (Ollama qwen3.5:4b) · cost 0 บาท", "",
          "| Metric | Value |", "|---|---:|",
          f"| Decision accuracy (PASS / REVIEW / FAIL) | {m['decision_accuracy']:.1%} |",

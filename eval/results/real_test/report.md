@@ -1,4 +1,4 @@
-# Evaluation on real receipts (test split — never used for training or tuning)
+# Evaluation on real receipts (test split — never used to train the models; rules were adjusted after trying this set)
 
 117 photos from 13 real receipts · local AI (Ollama qwen3.5:4b) · cost 0 บาท
 
