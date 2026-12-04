@@ -11,7 +11,7 @@
 
 | | |
 |---|---|
-| 🎬 วิดีโอนำเสนอ | [วิดีโอนำเสนอโครงงาน (31:38)](https://drive.google.com/file/d/1mZo87b9NhfdaqL3p6BH1raDacEKPf332/view?usp=sharing) <br>[Demo การใช้ระบบ (10:49)](https://drive.google.com/file/d/1vdKvKfGKpRPvfDNTVqrJYXCYjcnPhvxc/view?usp=sharing) <br>[วิดีโอแนะนำระบบ (1:58)](https://drive.google.com/file/d/1G5yzKgjujk01JCpD5YK58gIx55_KNOHN/view?usp=drive_link) |
+| 🎬 วิดีโอนำเสนอ | [วิดีโอนำเสนอโครงงาน (31:38)](https://youtu.be/cfJCqxqvT50) <br>[Demo การใช้ระบบ (10:49)](https://youtu.be/YpeQJkvyY_s) <br>[วิดีโอแนะนำระบบ (1:58)](https://youtu.be/shzQuYG8-fI) |
 | 🌐 ภาพรวมของระบบ | https://aunwika.github.io/expense-document-intelligence/ |
 | 📘 คู่มือ Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
 | 👥 สมาชิก | นายชวดล สุริยวงศ์ (68199160263) <br>นางสาวนวพร คุณเผือก (68199160279) <br>นางสาวพัชราภา ถนอมนิลุบล (68199160285) <br>นางสาววรทัย เลิศมั่นคงเดช (68199160294) <br> นางสาวอัญวิกา เกศวรกุล (68199160308) |
@@ -399,9 +399,9 @@ cd backend && ../.venv/bin/python -m pytest     # เทสต์ 68 ข้อ
 
 | วิดีโอ | ความยาว | เนื้อหา | ลิงก์ |
 |---|---:|---|---|
-| **วิดีโอนำเสนอโครงงาน** | 31:38 | สไลด์ 20 หน้า เล่าครบ A1–A7 พร้อมเดโมแอปจริงตั้งแต่ส่งเอกสารจนถึงอนุมัติ | [ดูวิดีโอ](https://drive.google.com/file/d/1mZo87b9NhfdaqL3p6BH1raDacEKPf332/view?usp=sharing) |
-| **วิดีโอสอนใช้งานระบบ (Demo)** | 10:49 | คู่มือใช้งานทั้งฝั่งพนักงานและฝ่ายบัญชี บนระบบจริงกับ AI จริง ช่วงที่ AI ประมวลผลนานถูกเร่งเวลา มีเสียงบรรยายภาษาไทย | [ดูวิดีโอ](https://drive.google.com/file/d/1vdKvKfGKpRPvfDNTVqrJYXCYjcnPhvxc/view?usp=sharing) |
-| วิดีโอแนะนำระบบ | 1:58 | แนะนำปัญหาและสิ่งที่ InvoCheck ทำ แบบสั้น | [ดูวิดีโอ](https://drive.google.com/file/d/1G5yzKgjujk01JCpD5YK58gIx55_KNOHN/view?usp=drive_link) |
+| **วิดีโอนำเสนอโครงงาน** | 31:38 | สไลด์ 20 หน้า เล่าครบ A1–A7 พร้อมเดโมแอปจริงตั้งแต่ส่งเอกสารจนถึงอนุมัติ | [ดูวิดีโอ](https://youtu.be/cfJCqxqvT50) |
+| **วิดีโอสอนใช้งานระบบ (Demo)** | 10:49 | คู่มือใช้งานทั้งฝั่งพนักงานและฝ่ายบัญชี บนระบบจริงกับ AI จริง ช่วงที่ AI ประมวลผลนานถูกเร่งเวลา มีเสียงบรรยายภาษาไทย | [ดูวิดีโอ](https://youtu.be/YpeQJkvyY_s) |
+| วิดีโอแนะนำระบบ | 1:58 | แนะนำปัญหาและสิ่งที่ InvoCheck ทำ แบบสั้น | [ดูวิดีโอ](https://youtu.be/shzQuYG8-fI) |
 
 เว็บไซต์โชว์ผลงานและคู่มือแบบมีรูปทุกขั้นตอน: [ภาพรวมของระบบ](https://aunwika.github.io/expense-document-intelligence/) · [คู่มือ Application](https://aunwika.github.io/expense-document-intelligence/guide.html)
 
