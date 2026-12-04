@@ -11,7 +11,9 @@
 
 | | |
 |---|---|
-| 🎬 วิดีโอนำเสนอ | [วิดีโอนำเสนอโครงงาน](https://youtu.be/cfJCqxqvT50) <br>[Demo การใช้ระบบ](https://youtu.be/YpeQJkvyY_s) <br>[วิดีโอแนะนำระบบ](https://youtu.be/shzQuYG8-fI) |
+| 🎬 วิดีโอนำเสนอ | [วิดีโอนำเสนอโครงงาน](https://youtu.be/cfJCqxqvT50) |
+| | [Demo การใช้ระบบ](https://youtu.be/YpeQJkvyY_s) |
+| | [วิดีโอแนะนำระบบ](https://youtu.be/shzQuYG8-fI) |
 | 📑 สไลด์นำเสนอ | [InvoCheck Slide Presentation (PDF)](https://drive.google.com/file/d/1MbehSQlv6L-fEJ1yprFCa44kZO99xuPG/view?usp=drive_link) |
 | 🌐 ภาพรวมของระบบ | https://aunwika.github.io/expense-document-intelligence/ |
 | 📘 คู่มือ Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
