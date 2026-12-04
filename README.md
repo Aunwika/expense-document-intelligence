@@ -15,6 +15,7 @@
 | | [Demo การใช้ระบบ](https://youtu.be/YpeQJkvyY_s) |
 | | [วิดีโอแนะนำระบบ](https://youtu.be/shzQuYG8-fI) |
 | 📑 สไลด์นำเสนอ | [InvoCheck Slide Presentation (PDF)](https://drive.google.com/file/d/1MbehSQlv6L-fEJ1yprFCa44kZO99xuPG/view?usp=drive_link) |
+| 📁 Google Drive รวมผลงาน | [ไฟล์ทั้งหมดของโครงงาน](https://drive.google.com/drive/folders/1JoiEHvvfr5H8DUTA18nxfNphxDXIiNwd) |
 | 🌐 ภาพรวมของระบบ | https://aunwika.github.io/expense-document-intelligence/ |
 | 📘 คู่มือ Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
 | 👥 สมาชิก | นายชวดล สุริยวงศ์ (68199160263) <br>นางสาวนวพร คุณเผือก (68199160279) <br>นางสาวพัชราภา ถนอมนิลุบล (68199160285) <br>นางสาววรทัย เลิศมั่นคงเดช (68199160294) <br> นางสาวอัญวิกา เกศวรกุล (68199160308) |
