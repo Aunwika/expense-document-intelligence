@@ -12,6 +12,7 @@
 | | |
 |---|---|
 | 🎬 วิดีโอนำเสนอ | [วิดีโอนำเสนอโครงงาน](https://youtu.be/cfJCqxqvT50) <br>[Demo การใช้ระบบ](https://youtu.be/YpeQJkvyY_s) <br>[วิดีโอแนะนำระบบ](https://youtu.be/shzQuYG8-fI) |
+| 📑 สไลด์นำเสนอ | [InvoCheck Slide Presentation (PDF)](https://drive.google.com/file/d/1MbehSQlv6L-fEJ1yprFCa44kZO99xuPG/view?usp=drive_link) |
 | 🌐 ภาพรวมของระบบ | https://aunwika.github.io/expense-document-intelligence/ |
 | 📘 คู่มือ Application | https://aunwika.github.io/expense-document-intelligence/guide.html |
 | 👥 สมาชิก | นายชวดล สุริยวงศ์ (68199160263) <br>นางสาวนวพร คุณเผือก (68199160279) <br>นางสาวพัชราภา ถนอมนิลุบล (68199160285) <br>นางสาววรทัย เลิศมั่นคงเดช (68199160294) <br> นางสาวอัญวิกา เกศวรกุล (68199160308) |
@@ -402,6 +403,8 @@ cd backend && ../.venv/bin/python -m pytest     # เทสต์ 68 ข้อ
 | **วิดีโอนำเสนอโครงงาน** | สไลด์ 20 หน้า เล่าครบ A1–A7 พร้อมเดโมแอปจริงตั้งแต่ส่งเอกสารจนถึงอนุมัติ | [ดูวิดีโอ](https://youtu.be/cfJCqxqvT50) |
 | **วิดีโอสอนใช้งานระบบ (Demo)** | คู่มือใช้งานทั้งฝั่งพนักงานและฝ่ายบัญชี บนระบบจริงกับ AI จริง ช่วงที่ AI ประมวลผลนานถูกเร่งเวลา มีเสียงบรรยายภาษาไทย | [ดูวิดีโอ](https://youtu.be/YpeQJkvyY_s) |
 | วิดีโอแนะนำระบบ  | แนะนำปัญหาและสิ่งที่ InvoCheck ทำ แบบสั้น | [ดูวิดีโอ](https://youtu.be/shzQuYG8-fI) |
+
+สไลด์ที่ใช้ในวิดีโอนำเสนอ: [InvoCheck Slide Presentation (PDF)](https://drive.google.com/file/d/1MbehSQlv6L-fEJ1yprFCa44kZO99xuPG/view?usp=drive_link)
 
 เว็บไซต์โชว์ผลงานและคู่มือแบบมีรูปทุกขั้นตอน: [ภาพรวมของระบบ](https://aunwika.github.io/expense-document-intelligence/) · [คู่มือ Application](https://aunwika.github.io/expense-document-intelligence/guide.html)
 
